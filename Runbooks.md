@@ -74,7 +74,7 @@ The drill is a GAME DAY, not a restore-only rehearsal (shipped #113, first live 
 
 - Scenarios: `redis-stop` (service-ping), `bad-tag-deploy` (deploy-exit-status + silent-no-op check — the v-prefix class), `settings-corrupt` (integrity probe vs pre-inject backup). Per-scenario t_detect/t_heal land in the report; backup row evidence sits next to it as `.evidence.txt`.
 - Guards refuse prod-shaped envs with exit 2 BEFORE touching containers (DRILL_TEST_STACK=1 required, prod markers in DATABASE_URL/host container list, test stack busy) — never bypass them; `--selfcheck` asserts the guard table with zero side effects.
-- Detection gaps in the report become watchdog/audit issues (first: #123 — settings-corrupt has no live detector).
+- Detection gaps in the report become watchdog/audit issues (first: #123 — CLOSED v2.59.0: the gap is fixed — every known settings key is validated at boot + on every /health/ready call, corrupt rows 503 readiness; the drill probe remains the heal verifier).
 - Drill laws (first live run): the busy-check pgrep pattern is BRACKETED (`'[p]laywright|[v]itest'`) — an ancestor shell whose argv merely QUOTES the pattern self-matches a raw pgrep (same class as the pkill law); scenario names map dashes→underscores onto function names (`s_bad_tag_deploy`) with a whitelist at arg-parse — bash fn names cannot carry dashes.
 
 ## Cron-critic (dead-man's switch + adversarial reviewer)
