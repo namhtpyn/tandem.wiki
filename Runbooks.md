@@ -19,7 +19,7 @@ Escaped-defect rate = P1/P2 bugs found in PROD by the watchdog per ships, rollin
 
 ## Review decorrelation (research-backed)
 
-Same-model review is correlated review. The critic reads every shipped diff through TWO independent lenses: (a) defect read, (b) adversarial SPEC-attack (break the specced contract from the diff alone). Cross-MODEL review via the router = tracked issue #110 (needs per-job model pinning).
+Same-model review is correlated review. The critic reads every shipped diff through TWO independent lenses: (a) defect read, (b) adversarial SPEC-attack (break the specced contract from the diff alone). Cross-MODEL review is LIVE (2026-10-31, #110): the tandem-critic cron is pinned via its cron-job `model` field to the `auto/gemini` router combo (serves gemini-3-flash-preview) while build/triage run the `coding` combo (glm-5.3-flash / deepseek-v4.1) — different family, decorrelated mistakes. Rollback rail: restore `model: null` on the cron job if the critic's failure_streak rises post-pin; consumer model ids stay bare combo names, never provider-prefixed lanes.
 
 ## Retro duties (continuous — owned by the critic, 2x/day)
 
