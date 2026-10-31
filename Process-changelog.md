@@ -1,0 +1,33 @@
+<!-- MIRROR of the tandem-ops skill (source of truth). The owner wiki edits win: the loop diffs and merges them back into the skill. -->
+
+# Process changelog
+
+# Tandem process changelog
+
+## 2026-10-30 11:15 UTC — cron-critic pass
+
+Signal: duplicate-evidence spam (anti-noise violation). Tandem-triage, while still scheduled through peak hours (runs 03:48–08:03 UTC), posted 5 comments on issue #62 (04:53–08:07 UTC) all restating `dangling_total=1`, plus one on #61 — zero new facts. Peak schedule was already corrected to `0 10-23,0 * * *` before this pass; the prompt lacked the concrete example.
+
+Changes:
+1. **tandem-triage prompt**: anti-noise rule sharpened — re-verification with same numbers is explicitly NOT a new fact; cites the #62 five-comment example; nothing-new passes must deliver 'nothing actionable'.
+2. **tandem-prod-watch prompt**: added the missing DEDUPE rule (comment only NEW facts, one comment per distinct state; labels comments 'Watchdog pass', never 'Triage pass') and a METRICS rule — acting passes (investigate/comment/heal) now append `{job:'watchdog'}` outcome lines to passes.jsonl (probe script already logs green lines; skill law: every cron appends).
+3. **scripts/tandem-prod-probe.sh**: overlap-check window no longer hardcodes `'2026-10-30 02:55+00'` — reads marker file `output/tandem/overlap-since` (fallback = old date). Next overlap fix: `date -u '+%F %H:%M+00' > .../overlap-since`. Verified: `bash -n` OK, full probe run green/silent (exit 0), marker seeded.
+
+Not changed: schedules (all within skill; peak probe-only holds), weekly-review (first run pending Mon 2026-11-02), critic itself.
+
+## 2026-10-30T23:07:08Z — cron-critic pass (23:00 UTC run)
+- tandem-prod-watch: REMOVED peak-window/watch-only gating (01:00-10:00 UTC watch-only + off-peak heals) → 24/7 auto-heal. Signal: human-time gating in prompt (law 6); it had deferred safe heals all night.
+- tandem-triage: (1) added step 0 (gh issue list every pass; open actionable issue = hard no-idle) after 11 consecutive idle passes 12:01-22:07 UTC with 4 open P2/P3 issues (#67-#70) — never-idle law was in prompt but ignored; (2) added ANTI-NOISE hard rule with the #62 example (3 consecutive 'dangling_total=1, no drift' comments) — the spam source was triage, not watchdog; (3) honest metrics: green_pass=false on any pass that neither ships nor files+implements, `generated` field now mandatory (11 fake-green rows corrupted the critic dataset).
+- tandem-critic (self): prompt pointed at nonexistent cronjob_manage → jobs.json atomic-edit mechanism (backup + flock + tmp/rename). Skill cron-critic section updated to match; 'triage (off-peak hourly)' → 'hourly, 24/7' in skill anti-noise law.
+- Backup: jobs-backup-20261030T230644Z.json. Verified on disk post-write.
+
+## 2026-10-31T11:20Z — cron-critic pass (11:00 UTC run)
+Signal: watchdog self-noise. 4 probe anomaly lines on 10-31 (01:35/02:30/04:41/07:49 UTC), every one a single tick inside a tag→bump deploy window — the release train tags BEFORE the prod bump, so `prod!=latest` is expected for the bump's duration and the probe's version check false-fired 4× to the thread in one day.
+
+Changes:
+1. **scripts/tandem-prod-probe.sh**: version-mismatch anomaly now requires newest tag age >20 min (= genuinely stalled bump); in-window mismatches are suppressed from stdout and logged to output/tandem/deploy-window.log instead. Verified: bash -n clean, live run green/silent (rc=0, prod=2.56.2), tag-age resolution checked both ways — real tag resolves (v2.56.2 → 1231s), missing tag fails CLOSED to alerting.
+2. **tandem-ops references/watchlist.md**: deploy-window suppression entry added (check + how to read old single-tick `version:` anomalies).
+
+Not changed: no cron prompt/schedule edits — triage shipped on all 8 passes today (never-idle holds), zero duplicate evidence comments (one ship-note per issue), SPEC.md diffs present on every behavior PR (#89/#93/#95/#97/#98), all jobs last_status=ok, weekly-review first run pending Mon 11-02 as scheduled.
+2026-10-31T14:52Z incident: release-train fix raced the 14:00 build pass (both fixed releaseRules; cron's #109 won, my #116 closed superseded). 2nd incident: stale local git fetch manufactured a phantom dev-rewind - cost ~20min of debugging. LESSON for critic: (1) interactive vs cron parallel-ship dedupe, (2) verify refs via gh api not local fetch when confused
+supply-chain pass 2026-10-31T14:45Z: #112 shipped v2.56.5 — PR118(green) -> dev, PR119(green) -> main, Release success, docker job success, CT102 bump 2.56.5 healthy, /rpc/meta/version=2.56.5, public 200. Gate: scripts/check-supply-chain.sh + CI job; 10 actions SHA-pinned; per-job permissions; Dockerfile digest pins; 9 unit asserts. e2e flake tasks-awaiting rerun-once green. No schema migration.

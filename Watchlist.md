@@ -1,0 +1,63 @@
+<!-- MIRROR of the tandem-ops skill (source of truth). The owner wiki edits win: the loop diffs and merges them back into the skill. -->
+
+# Watchlist (living — re-derive each pass, append per incident)
+
+## Prod health (every pass)
+- container `work-ultranomic-net-tandem-1` Up + healthy, image == latest release tag
+- public 200, `/rpc/meta/version` == latest tag
+- db/redis containers up; redis queue keys present
+
+## Run hygiene (every pass, SQL on CT102 db)
+- RUNNING rows older than run_timeout + grace → reaper should have caught them; if not, investigate
+- overlapping runs per employee (same employee, intersecting [started_at, finished_at]) → should be ZERO after cap fix; recurrence = cap regression
+- queue wait: active vs wait depth per `bull:tandem-dispatch-<employeeId>`; wait > 30s → prioritize queued-state work
+- runs FAILED with `[dispatch] acp session/prompt failed:` in output → count per day; spike = agent/provider incident (check OmniRoute combo: command-code 401 / deepseek reasoning_content 400 seen 2026-10-29)
+- fail_streak >= 2 tasks (probe `tasks.fail_streak` column directly) → agent-side problem, check employee host logs (jay = basal CT101 `pct exec 101`, logs `/root/.hermes/logs/`)
+- stranded-working (probe `stranded`, #88): working-category AI-assigned task with NO run RUNNING and newest run settled (or zero runs) > 25 min → the liveness sweep (v≥ sweep-since-version floor file) must have bounced it to to-do within 15 min; stranded_working > 0 = the sweep itself is broken (dispatcher logs). Shape origin: subtask auto-unblock restored a pre-block 'doing' (9515f3f8, 2026-10-27 → stranded 4 days, board lie); sweep heals the whole class (unblock relics, missed remaps, settle-path regressions)
+- transport failures retry on the SAME run row (BullMQ DISPATCH_ATTEMPTS=4, 60s/5m/15m ladder; task_runs.attempts mirrors executions) — repeated output blocks in one row = retry, not prompt drift
+
+## Agent-side (jay CT101 via basal)
+- ACP sessions with model calls long after their Tandem run finished → orphan turn → send session/cancel via next resume (auto) or flag
+- errors.log: 502 auth expired (OmniRoute connection) → tell Nam to reconnect the provider dashboard
+
+## Invariants pinned by tests (never regress)
+- role tiers per procedure (test/unit/rbac.test.ts, #82): behavior matrix (anonymous/VIEWER/EMPLOYEE/ADMIN × protected/employee/admin) + router wiring scan — a router file wired with bare protectedProcedure on an admin-tier write fails unit; enforcement lives in the kernel (`requireRole`, 401-before-403)
+- cap at claim time: `findEligible`/`dispatchIfEligible` skip agents at cap (atCap)
+- prompt -32603 → session/cancel sent (acp client)
+- resume → cancel-before-prompt ordering
+- steering lookup reads runs table (never newest thread message)
+- verdict rides the run bubble (one agent item per run)
+- escalate = AI-only (no human router procedure)
+
+## Probe invariants (SQL on CT102 db)
+- runs link tasks via `task_runs.message_id → task_messages.task_id` — task_runs has NO task_id column (schema 2026-10-30: id, employee_id, environment_id, status, exit_code, output, started_at, finished_at, prompt, session_id, message_id, attempts; no created_at — bucket by started_at)
+- run statuses = RUNNING/DONE/FAILED only (shared/enums/run-status.ts; #59 QUEUED deferred); task STATUS = 7 seeded uuidv7 ids in shared/status.ts
+- settings keys in prod (2026-10-30): run_timeout_ms=7200000, tasks_per_agent UNSET→default 1 (zod 1..32), company_prompt, internal_llm + internal_decision = vault keySecretId refs, oidc_providers, disablePasswordLogin, companyName
+- settings.list/update = allowlist, never expose oidc_providers (pinned by test/unit/oidc-registry.test.ts, #65)
+- stale-RUNNING cutoff = settings key `run_timeout_ms` (prod 7200000 = 2h) + 2 min reaper grace
+- queue keys = `bull:tandem-dispatch-<userId>`; employees Jay/Zed/Ash/Red, one queue each; full name = `${PREFIX}${TANDEM_QUEUE_NS ? '-<ns>' : ''}-${employeeId}` — ns segment is test-only (worker-setup.ts), prod = bare `tandem-dispatch-<employeeId>`; BullMQ forbids ':' in queue names
+- redis depth triage: BullMQ DELETES `:wait`/`:active` list keys when empty — absent lists + present `:meta` = depth 0, NOT a missing queue (liveness = `:meta` exists); prod map: Ash=0f388c27, Jay=e05e0674, Red=e4edf7d5 (never dispatched — only meta/stalled-check, normal), Zed=1f0785d8; depth probes must DERIVE full queue ids from `redis-cli --scan --pattern 'bull:tandem-dispatch-*'` — hardcoded UUID tails went stale once (2026-10-30 05:49 pass probed wrong tails for Red/Zed → misleading 0/0/0)
+- log triage: `[orpc] ERROR … UNAUTHORIZED` spam (statuses.list/tasks.listPaged/projects.list/tasks.inbox/employees.list) = logged-out client polling (expired browser session), NOT a server fault — ignore unless volume spikes
+- overlaps: claim-time cap fix (#56) first shipped in v2.52.1, live on prod since 2026-10-30 02:57 UTC. Rolling-24h probes resurface PRE-FIX intersections (5 seen 10-29 11:11–12:01, expected) until ~10-30 12:01 UTC — flag as regression ONLY if BOTH runs started after 2026-10-30 02:57 UTC (persisted probe SQL carries a dedicated `post_fix_overlaps` count for this — one glance, no mental pairing). After the ~12:01Z pass the pre-fix pairs age out — expect overlap_pairs=0 from then on; any surviving pair is post-fix by definition → regression
+- persist probe SQL alongside evidence (`watchdog-YYYYMMDD-HHMM.sql` in the output dir) — un-persisted SQL caused a false overlaps=0 in the 03:18 pass
+- RBAC gate alive (2026-10-31, #82): unauthenticated POSTs to `/rpc/vault/secrets/create` and `/rpc/settings/update` must return `UNAUTHORIZED` — anything else = role gate gone (probe line 5 in scripts/tandem-prod-probe.sh). Wire-path trap: vault procedures are NESTED (`/rpc/vault/secrets/*`, `/rpc/vault/folders/*`) — the flat `/rpc/vault/create` in the secret.router.ts header comment is STALE and 404s; a 404 also greps 0 UNAUTHORIZED → probe counts a false rbac_gate_open if you use the flat path
+- psql `ON_ERROR_STOP=1` halts the WHOLE probe script on the first error; a CTE name is single-statement scoped — reusing it in the next statement errors ('relation does not exist') and silently drops the remaining checks. Inline the CTE into each statement that needs it, or split part B (07:38 pass: part 1 halted at CTE reuse, remainder re-ran as `-0738b`)
+- run→employee join = `task_runs.employee_id = "user".id` — task_runs.employee_id FKs user.id DIRECTLY (schema.ts:373), NOT ai_employees; get employee names via `LEFT JOIN "user" u ON u.id = r.employee_id` (verified 2026-10-30 07:38)
+- deploy-window suppression (2026-10-31, critic): the release train tags BEFORE the CT102 bump, so `prod!=latest` during a bump is EXPECTED — the probe's version check only alerts when the newest tag is >20 min old (in-window mismatches go to output/tandem/deploy-window.log only). Trigger: 4 false anomaly lines on 10-31 (01:35/02:30/04:41/07:49 UTC), each inside a tag→bump window (v2.55.1 tagged 04:33:40 → anomaly 04:41:27, etc.). A mismatch persisting past 20 min = genuinely stalled bump and still alerts; missing/unresolvable tag fails CLOSED to alerting. When reading old anomalies: a single-tick `version:` line adjacent to a tag timestamp is a deploy artifact, not an incident
+- `/rpc/meta/version` is POST-only (GET returns Not found)
+- tasks.status has NO FK (deliberate — schema.ts:213-215: "deleting a status moves its tasks back to the first status"; a bare FK would break status-delete, FK must ship with same-tx move or deferrable constraint) → legacy semantic strings ('doing') can survive the uuid remap as dangling values; probe `dangling_total` (tasks LEFT JOIN task_statuses, s.id IS NULL) must be 0 every pass — a dangling status = task invisible to dispatch + board (both key off the category join). Incident 2026-10-30 → #62 (1 row: 9515f3f8, Zed, status='doing'). RE-ENTRY HOLES CLOSED (2026-10-31, #88/#89): setStatus membership guard shipped (SPEC 2026-10-30) + the subtask-unblock restore now resolves through resolveRestoreTarget (unknown/malformed id → todo, working-category → todo) — gating.service's direct db.update was the last unguarded tasks.status writer; the liveness sweep is the class backstop (bounces any stranded working task ≤ 15 min)
+- dispatch/stuck checks key off CATEGORY enum values (shared/enums/category.ts, 8 values incl backlog), never uuid literals; seeded map: 'To do'=ready, 'Doing'=working, 'Blocked'=paused. Stuck = working-category task with no RUNNING run and no queued dispatch. Runs-gap is NOT a stall signal by itself: 0 runs in rolling 6h is benign when open tasks by category show nothing dispatchable (no ready/working/backlog) — probe `SELECT s.category, count(*) FROM tasks t JOIN task_statuses s ON t.status=s.id GROUP BY 1` before calling a stall (2026-10-30 05:35 pass: 3 done + 2 paused only, 0 runs = idle, correct)
+- employee rows live in `ai_employees` (PK user_id → "user"); names/executable via join on "user" — there is no `employees` table, and `ai_employees` itself has NO name/title columns (assignee labels always come from the "user" join)
+- task→employee join = `tasks.assignee_id = ai_employees.user_id` — tasks has NO employee_id column (probing with t.employee_id errors; verified \d tasks 2026-10-30)
+- fail_streak is a COLUMN on tasks (int, default 0), not derived — probe `SELECT ... FROM tasks WHERE fail_streak >= 2` directly; deriving streaks from run history double-counts retries
+- watchdog has no SSH key for employee hosts (keys live in Tandem vault — never extract); agent-side = DB proxies: dispatch-failure LIKE probe, fail_streak, reaper result
+
+## Known-open
+- deferred: QUEUED run state if queue wait ever > 30s (watchdog check above is the tripwire; tracked #59)
+
+## Governance
+- FULL AUTO on all lanes (owner ungated 'proposal' 2026-10-31): bugs, watchdog hits, audits, tech-debt, AND new-direction product features ship autonomously - the SPEC diff documents every decision
+- bump script pre-flight aborts on non-idle prod (live runs or claimable work) - BUMP-ABORT exit 3 = retry next pass
+- monthly restore drill (critic, first pass of month): rehearse row restore + tag re-pin on the TEST stack
+- bump script lives at /tmp/tandem-bump.sh locally + scp'd to CT102 per ship - /tmp is ephemeral, recreate from this skill if missing
+- OIDC registry RESIDUAL (post-#61, 2026-10-30 11:12 UTC): prod row re-encrypted in place (v1 envelope, 397 B, decrypt roundtrip identical; verified via `POST /rpc/auth/config` unchanged + probe `oidc_plain`=0 + unit tests in #65). Backup row: cron/output/tandem/issue61-backup-20261030-1111.json (rollback = restore verbatim; plaintext read-fallback stays). Watchdog probe now alerts on `oidc_plaintext_row`. Pre-rewrite pg dumps still hold the plaintext secret — IdP-side rotation optional if retention requires.
