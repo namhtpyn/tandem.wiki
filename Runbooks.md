@@ -102,3 +102,8 @@ Every bug → 3 artifacts: fix, regression test, watchdog check. Every pass: ≥
 
 See references/watchlist.md — re-derive against source each pass (settings keys, statuses, queues); append a check for every incident. Standing checks: Release workflow conclusion=failure → P0 (#115); prod /rpc/meta/version vs newest ghcr tag drift; tasks queue wait > 30s → un-defer #59.
 - **Worktree-branch law (2026-11-01, #181):** the shared pass worktree can sit on `release` between trains — a feature commit landed on it once and `git push -u origin <feature>` then failed with refspec-mismatch. Before ANY commit: check `git status -sb` first line; if not on the feature branch, `git branch <feature> <sha> && git checkout <feature>`, and restore `release` with `git reset --hard origin/release` (verify it matches origin first) before proceeding. Never push a feature from `release`.
+
+
+## REST body law (bun nitro preset, #173)
+
+h3 `readRawBody(event, false)` is the ONLY runtime-safe body consumption on the `bun` preset — `event.node.req` has no asyncIterator and its `'data'/'end'` listeners never fire (hand-rolled readers hang or kill the connection with no server log). Responding while request bytes are in flight (early 401/403/404 on a POST with a body) resets the socket client-side — the client never sees the status; consume or bounded-drain the body BEFORE any early rejection. e2e anon assertions need an explicit empty storageState (`playwright.request.newContext()` inherits the signed-in state).
