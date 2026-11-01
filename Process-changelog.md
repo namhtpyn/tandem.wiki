@@ -45,3 +45,10 @@ supply-chain pass 2026-10-31T14:45Z: #112 shipped v2.56.5 — PR118(green) -> de
 - **v2.60.5 fix (#145/#146):** edit-modal save with an unresolved/failed on-open description prefetch no longer wipes the stored body — SPEC NO-SILENT-WIPE GUARD; e2e pins prefill-survival + failed-fetch-survival.
 - **TRAIN MERGE-METHOD LAW (verified):** trains merge via MERGE COMMIT only (`--merge`, never `--squash`/`--delete-branch`). `.releaserc.json` releaseRules maps only revert→patch → a squash train's sole `chore:` commit silently skips the tag (workflow green, docker skipped). The merge commit carries the fix/feat-typed commit into main's reachability — why v2.60.4 tagged from a chore-titled train.
 - Audit fan-out 2026-11-01 (4 lanes): security clean; filed #147 (stuck-RUNNING reaper silent + unwatched, P2), #148 (runTranscript e2e gaps), #149 (SPEC contract rot x4), #150 (attachment byte orphans).
+
+## 2026-11-01 — v2.60.6 train (#147)
+
+- **fix(dispatcher) #147:** reaper liveness — failed sweeps log rate-limited (1/5min) instead of silent `catch { return 0 }`; boot dispatcher start now retries on a fixed 30s machine interval (`ensureDispatcherRunning`) instead of a bare await that a redis blip turned into "serving with no dispatcher and no reaper". SPEC REAPER LIVENESS LAW (spec-first commit aa2beb8), 6 unit tests, gates 431/431 unit + 50/50 e2e, released + bumped (prod verified 2.60.6 healthy) + probed.
+- **Probe check replaced (#147):** fixed-40min `stale` count → settings-aware `ghostset` (run_timeout_ms + 5min margin; prod=2h, old shape false-alarmed long runs), 2-consecutive rule + run-id fingerprint dedupe; stale "Peak-aware" header comment purged (24/7 law relic). Validated read-only vs prod before enabling.
+- Release branch recreate law exercised again: `origin/release` absent (v2.60.1 --delete-branch burn) — recreated from dev tip bea2485 + force-push, train merged --merge (never squash), release+docker jobs green.
+- Issue-close behavior reconfirmed: train merge to main auto-closed #147; ship note went out as a plain comment (close-with-comment on a closed issue posts nothing).
