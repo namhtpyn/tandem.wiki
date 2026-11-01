@@ -107,3 +107,10 @@ See references/watchlist.md — re-derive against source each pass (settings key
 ## REST body law (bun nitro preset, #173)
 
 h3 `readRawBody(event, false)` is the ONLY runtime-safe body consumption on the `bun` preset — `event.node.req` has no asyncIterator and its `'data'/'end'` listeners never fire (hand-rolled readers hang or kill the connection with no server log). Responding while request bytes are in flight (early 401/403/404 on a POST with a body) resets the socket client-side — the client never sees the status; consume or bounded-drain the body BEFORE any early rejection. e2e anon assertions need an explicit empty storageState (`playwright.request.newContext()` inherits the signed-in state).
+
+## e2e authoring laws (2026-11-01, #177 pass)
+
+- **Out-of-band e2e server:** with `TANDEM_E2E_NO_SERVER=1` start the server FIRST (env exactly as playwright's webServer block + `BETTER_AUTH_SECRET` + `ADMIN_PASSWORD`), else auth.setup fails and everything else "did not run". Admin password = the rotated one when the user table survived; out-of-band curl probes hit `/auth/sign-in/email`, never `/api/auth/...`.
+- **Fake-runner dispatch:** a real dispatch needs the per-agent worker — a runtime-created AI employee had none before the WORKER-ROSTER fix and the run sat RUNNING forever (default fake script settles ~200 ms; a >6 s RUNNING row = no worker). Assert the terminal state badge, never the verb-block feedback message — the block unmounts on terminal and the message race-flakes.
+- **WORKER-ROSTER LAW (SPEC, shipped #177/v2.61.5):** per-agent dispatch workers resync on employee create/remove, not just boot + settings.update — an agent minted at runtime runs without a redeploy.
+- **Verb gates = server truth:** task-page AND drawer verbs share pure gates on useWorkflowActions (submit = viewer is the human assignee in a working-category status; cancel = owner or assignee in a work state; dispatch = AI + ready + no live run). Server-side: abandon lands in work states, submit keys off the working category.
