@@ -97,3 +97,4 @@ Every bug → 3 artifacts: fix, regression test, watchdog check. Every pass: ≥
 ## Watchlist
 
 See references/watchlist.md — re-derive against source each pass (settings keys, statuses, queues); append a check for every incident. Standing checks: Release workflow conclusion=failure → P0 (#115); prod /rpc/meta/version vs newest ghcr tag drift; tasks queue wait > 30s → un-defer #59.
+- **Worktree-branch law (2026-11-01, #181):** the shared pass worktree can sit on `release` between trains — a feature commit landed on it once and `git push -u origin <feature>` then failed with refspec-mismatch. Before ANY commit: check `git status -sb` first line; if not on the feature branch, `git branch <feature> <sha> && git checkout <feature>`, and restore `release` with `git reset --hard origin/release` (verify it matches origin first) before proceeding. Never push a feature from `release`.
