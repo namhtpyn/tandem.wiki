@@ -6,9 +6,10 @@
 - container `work-ultranomic-net-tandem-1` Up + healthy, image == latest release tag
 - public 200, `/rpc/meta/version` == latest tag
 - db/redis containers up; redis queue keys present
+- `/health/ready` 503 now ALSO fires on settings corruption (v2.59.0, #123): ready-503 with db+migrations fine = a known settings key fails its write-shape validation (details in server logs: `readiness: corrupt settings — key (reason)`); a wrong TANDEM_VAULT_KEY presents the same way via the oidc_providers envelope check — by design, fix the env not the row
 
 ## Run hygiene (every pass, SQL on CT102 db)
-- RUNNING rows older than run_timeout + grace → reaper should have caught them; if not, investigate
+- ghost RUNNING rows (#147, probe `ghostset`): RUNNING past the run_timeout_ms SETTING + 5 min margin — settings-aware (prod run_timeout_ms=7200000 = 2h, so cutoff is 2h05m; the retired fixed-40min `stale` check false-alarmed legitimate long runs against exactly this setting). Probe fires only on TWO consecutive positives and dedupes by run-id fingerprint set (unchanged set = silent; changed set = re-alert with new ids). ghost_running > 0 across 2 passes = the reaper is dead or its DB read fails — check the rate-limited 'stale-run reaper sweep failed' warns in server logs (REAPER LIVENESS LAW, #147), and remember one ghost row starves that agent's dispatch cap (tasks_per_agent=1)
 - overlapping runs per employee (same employee, intersecting [started_at, finished_at]) → should be ZERO after cap fix; recurrence = cap regression
 - queue wait: active vs wait depth per `bull:tandem-dispatch-<employeeId>`; wait > 30s → prioritize queued-state work
 - runs FAILED with `[dispatch] acp session/prompt failed:` in output → count per day; spike = agent/provider incident (check OmniRoute combo: command-code 401 / deepseek reasoning_content 400 seen 2026-10-29)
@@ -61,4 +62,3 @@
 - monthly restore drill (critic, first pass of month): rehearse row restore + tag re-pin on the TEST stack
 - bump script lives at /tmp/tandem-bump.sh locally + scp'd to CT102 per ship - /tmp is ephemeral, recreate from this skill if missing
 - OIDC registry RESIDUAL (post-#61, 2026-10-30 11:12 UTC): prod row re-encrypted in place (v1 envelope, 397 B, decrypt roundtrip identical; verified via `POST /rpc/auth/config` unchanged + probe `oidc_plain`=0 + unit tests in #65). Backup row: cron/output/tandem/issue61-backup-20261030-1111.json (rollback = restore verbatim; plaintext read-fallback stays). Watchdog probe now alerts on `oidc_plaintext_row`. Pre-rewrite pg dumps still hold the plaintext secret — IdP-side rotation optional if retention requires.
-- settings-corruption detector LIVE (v2.59.0, #123): /health/ready 503 while any known settings key fails its write-shape validation — a ready-503 with db+migrations fine = corrupt settings row; details in server logs (`readiness: corrupt settings — key (reason)`); repair the row (or re-pin the correct TANDEM_VAULT_KEY if envelopes stopped decrypting — a wrong key 503s readiness via the oidc_providers check by design), rollback never needed
