@@ -46,6 +46,10 @@ Anything we do updates the spec first, always. SPEC.md is the behavioral contrac
 
 **e2e localStorage law (2026-10-31, #98):** seeding vueuse `useLocalStorage` prefs in Playwright must use RAW values — `localStorage.setItem('tasks:view', 'board')`, NOT `JSON.stringify('board')`; the string serializer stores/reads raw, so a JSON-quoted seed parses back as the quoted literal and the app matches NEITHER view (blank board, both toggles aria-pressed=false). Verify the seed empirically with a throwaway spec before blaming the component.
 
+**oRPC curl-probe law (2026-11-01, v2.61.0):** the RPC wire wraps input as an envelope — `{"json": <input>}`; a bare object 400s with 'expected object, received undefined' and reads like a missing procedure. Path = `/rpc/<router>/<proc>`, camelCase exact (`/rpc/auth/changeMyPassword`).
+
+**Prefill-wipe law (2026-11-01, v2.61.0):** `window.location.reload()` in a submit handler destroys ALL component state — a post-login flow that needs data from the login form (the rotation screen's prefilled current password) must render IN-PLACE (skip the reload; refreshSession flips the conditional) and reload only after the flow completes. Form-driving Playwright helpers must re-gate on hydration after EVERY reload — the SSR'd form is clickable before Vue attaches @submit (native-post bounce; burned twice on #172's rotation screen).
+
 5. verify: container image+health, public 200, POST /rpc/meta/version, and for schema migrations: `to_regclass` the dropped table = NULL + new columns present inside the prod db container; rollback = re-pin previous tag in the stack compose.yaml (pre-bump compose backup auto-written to /root/compose-backup-tandem-<old>.yaml on CT102)
 
 ## Issue storage
