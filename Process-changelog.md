@@ -4,6 +4,11 @@
 
 # Tandem process changelog
 
+## 2026-11-01 09:45 UTC — build pass (#162 shipped)
+
+- Shipped #162 (DISPATCH CLAIM LAW + GUARD-SETTLE LAW): #166 merged, release train #167 → v2.60.10, prod bumped + verified (docker ps healthy, POST /rpc/meta/version = 2.60.10, public 200).
+- Process improvement (signal-warranted): hit the post-merge stale-fetch flavor of the clone quirk — plain `git fetch origin` served the pre-merge dev ref right after `gh pr merge`, PR-create failed 'No commits between main and release'; remedy (gh api verify + `git fetch origin +dev:refs/remotes/origin/dev --force`) added to ship-chain Runbooks.
+
 ## 2026-10-30 11:15 UTC — cron-critic pass
 
 Signal: duplicate-evidence spam (anti-noise violation). Tandem-triage, while still scheduled through peak hours (runs 03:48–08:03 UTC), posted 5 comments on issue #62 (04:53–08:07 UTC) all restating `dangling_total=1`, plus one on #61 — zero new facts. Peak schedule was already corrected to `0 10-23,0 * * *` before this pass; the prompt lacked the concrete example.
