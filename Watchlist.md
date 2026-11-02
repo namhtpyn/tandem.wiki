@@ -16,6 +16,7 @@
 - fail_streak >= 2 tasks (probe `tasks.fail_streak` column directly) → agent-side problem, check employee host logs (jay = basal CT101 `pct exec 101`, logs `/root/.hermes/logs/`)
 - stranded-working (probe `stranded`, #88): working-category AI-assigned task with NO run RUNNING and newest run settled (or zero runs) > 25 min → the liveness sweep (v≥ sweep-since-version floor file) must have bounced it to to-do within 15 min; stranded_working > 0 = the sweep itself is broken (dispatcher logs). Shape origin: subtask auto-unblock restored a pre-block 'doing' (9515f3f8, 2026-10-27 → stranded 4 days, board lie); sweep heals the whole class (unblock relics, missed remaps, settle-path regressions)
 - transport failures retry on the SAME run row (BullMQ DISPATCH_ATTEMPTS=4, 60s/5m/15m ladder; task_runs.attempts mirrors executions) — repeated output blocks in one row = retry, not prompt drift
+- settle sweep + idempotent collect (v2.60.9, #160): the sandbox staging sweep runs on EVERY settle and EXCLUDES the settling run from the sibling-RUNNING check (its status flips only in writer.finish, after collect — a self-inclusive guard never fires); collect is idempotent per task (sha256, kind='output'). Pinned by test/unit/settle-sweep.test.ts
 
 ## Agent-side (jay CT101 via basal)
 - ACP sessions with model calls long after their Tandem run finished → orphan turn → send session/cancel via next resume (auto) or flag
@@ -31,6 +32,8 @@
 - escalate = AI-only (no human router procedure)
 
 ## Probe invariants (SQL on CT102 db)
+- parked-round re-arm ladder (#211, v≥2.62.6, probe `parkrearm`): BLOCKED + park_from_status NOT NULL + park_rearm_attempts >= 5 must be 0 every check — that shape = an infra-class review park whose 4-re-fire ladder (5m/30m/2h/6h) exhausted; the round is frozen awaiting a human and the machine gave up. Column-absent guard skips silently on pre-2.62.6 images (separate psql pass, never an arm of the main UNION — one bad arm kills every check). A DECISION park (attempts=0, rearm_after null) is NOT an anomaly — it holds a pending approval obligation and is owner-resolvable via the awaiting-decision queue
+- attachment dup groups (#160 class, 2026-11-01): `SELECT count(*) FROM (SELECT task_id, sha256 FROM task_attachments WHERE kind='output' GROUP BY task_id, sha256 HAVING count(*) > 1) d` must be 0 every check (baseline 0 at v2.60.9) — recurrence = the collect idempotency/sweep regressed; silent symptom is deliverables vanishing once out/ crosses the 50MB collect cap
 - runs link tasks via `task_runs.message_id → task_messages.task_id` — task_runs has NO task_id column (schema 2026-10-30: id, employee_id, environment_id, status, exit_code, output, started_at, finished_at, prompt, session_id, message_id, attempts; no created_at — bucket by started_at)
 - run statuses = RUNNING/DONE/FAILED only (shared/enums/run-status.ts; #59 QUEUED deferred); task STATUS = 7 seeded uuidv7 ids in shared/status.ts
 - settings keys in prod (2026-10-30): run_timeout_ms=7200000, tasks_per_agent UNSET→default 1 (zod 1..32), company_prompt, internal_llm + internal_decision = vault keySecretId refs, oidc_providers, disablePasswordLogin, companyName
