@@ -1,5 +1,3 @@
-<!-- MIRROR of the tandem-ops skill (source of truth). The owner wiki edits win: the loop diffs and merges them back into the skill. -->
-
 # Watchlist (living — re-derive each pass, append per incident)
 
 ## Prod health (every pass)
@@ -30,6 +28,7 @@
 - steering lookup reads runs table (never newest thread message)
 - verdict rides the run bubble (one agent item per run)
 - escalate = AI-only (no human router procedure)
+- live streams re-auth per emit (#224, test/unit/live-reauth.test.ts): every live generator re-asserts its procedure tier with a fresh session in a 5s window; deleted/revoked -> UNAUTHORIZED, rotation-locked/demoted/agent-on-human-only -> FORBIDDEN, stream tears down. A new `live` proc that skips `liveGenerator`/`liveReauthorizer` is a review blocker.
 
 ## Probe invariants (SQL on CT102 db)
 - parked-round re-arm ladder (#211, v≥2.62.6, probe `parkrearm`): BLOCKED + park_from_status NOT NULL + park_rearm_attempts >= 5 must be 0 every check — that shape = an infra-class review park whose 4-re-fire ladder (5m/30m/2h/6h) exhausted; the round is frozen awaiting a human and the machine gave up. Column-absent guard skips silently on pre-2.62.6 images (separate psql pass, never an arm of the main UNION — one bad arm kills every check). A DECISION park (attempts=0, rearm_after null) is NOT an anomaly — it holds a pending approval obligation and is owner-resolvable via the awaiting-decision queue
@@ -65,3 +64,6 @@
 - monthly restore drill (critic, first pass of month): rehearse row restore + tag re-pin on the TEST stack
 - bump script lives at /tmp/tandem-bump.sh locally + scp'd to CT102 per ship - /tmp is ephemeral, recreate from this skill if missing
 - OIDC registry RESIDUAL (post-#61, 2026-10-30 11:12 UTC): prod row re-encrypted in place (v1 envelope, 397 B, decrypt roundtrip identical; verified via `POST /rpc/auth/config` unchanged + probe `oidc_plain`=0 + unit tests in #65). Backup row: cron/output/tandem/issue61-backup-20261030-1111.json (rollback = restore verbatim; plaintext read-fallback stays). Watchdog probe now alerts on `oidc_plaintext_row`. Pre-rewrite pg dumps still hold the plaintext secret — IdP-side rotation optional if retention requires.
+
+## Dead-round wedge shape (#292 class, candidate probe, 2026-11-03)
+- tasks sitting in-review with ZERO PENDING round rows (all decided/superseded, no live reviewer run) — the guard class the v2.67.2 train closed (#292: round-open failure teardown + terminal arbitration). Alert if the shape persists >2 consecutive 10-min probes; until probed, coverage rides parkrearm + ghostset.
