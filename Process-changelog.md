@@ -71,3 +71,8 @@ supply-chain pass 2026-10-31T14:45Z: #112 shipped v2.56.5 — PR118(green) -> de
 
 ## 2026-11-03 ~17:15Z — triage (FIX-ONLY, burn 3/4 ≥ 2): #292 shipped v2.67.2
 - 3-lane audit fan-out → 13 verified findings → issues #282-#291 → shipped #282/#283/#286/#287 in PR #292 (train #294, v2.67.2, prod bumped + verified). Blind-review loop 4 rounds: r1-r3 fixed 7 findings (incl. reverting the r2 park-disarm — SHARED-STATE GUARD LAW added to Runbooks), rejected 1 P1 claim with logged evidence (mint loop outside the r1 catch, confirmed by r4), r4 = 0 P1/P2, 3 P3 residuals accepted → #293. SPEC-first: round-open exception, escalate CAS + mint self-heal, run-settle arbitration, terminal arbitration (updatedAt-stamp flips).
+
+## 2026-11-04 — #263 ship (v2.67.5)
+- UI tier visibility: nav/settings/admin managers gate to ADMIN (useIsAdmin + editable props); SPEC-first. 3 blind-review rounds, r3 = 0 findings; r2 '***-bytes' claim disproved (display redaction — byte-verify before accepting corruption findings).
+- New laws (Runbooks): ONE-APP-PER-E2E-STACK (second app instance on shared e2e DB/redis = white-page count-0 flakes), release-run poll by headSha (naive limit-1 poller successed on the previous train), better-auth credential seed (account_id = user id).
+- VIEWER employee-tier verb rendering split out as #300.
