@@ -67,3 +67,6 @@
 
 ## Dead-round wedge shape (#292 class, candidate probe, 2026-11-03)
 - tasks sitting in-review with ZERO PENDING round rows (all decided/superseded, no live reviewer run) — the guard class the v2.67.2 train closed (#292: round-open failure teardown + terminal arbitration). Alert if the shape persists >2 consecutive 10-min probes; until probed, coverage rides parkrearm + ghostset.
+
+## Waiting-answer strand shape (#314 class, candidate probe, 2026-11-05)
+- tasks in a waiting_answer-CATEGORY status with ZERO PENDING ANSWER obligation rows = the strand #314 closed (note-flip stomp pre-2.68.1, or any writer that leaves the flow without cancelling). Category-based (resolve task_statuses), never seeded ids. Alert if the shape persists 2 consecutive probes. Until probed, coverage rides the liveness sweep + parkrearm.
