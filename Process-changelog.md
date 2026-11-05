@@ -141,3 +141,8 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
   3. Probe law extension: probe verdict details are REDACTED before persistence (the probed child saw the credential; stderr/JSON-RPC/serverInfo echoes masked).
   4. Run-fold assert law held again (r2 hit it fresh) — law already documented; no edit.
 - Rollback pointer: re-pin 2.68.1 (backup /root/compose-backup-tandem-2.68.1.yaml on CT102 was pre-bump).
+
+## 2026-11-05 — #320 channels slice 1 (v2.70.0), 6 review rounds (cap), 35 findings all fixed
+- Governor: FULL-LANES held all pass (0 watchdog P1/P2 per 6 ships/24h).
+- New ship-chain laws (references/ship-chain.md): BUNDLE-REACHABILITY (side-effect imports are tree-shaken — explicit arming + .output grep), BULLMQ JOBID (no ':' in custom ids; removeOnFail frees ids), MIGRATION-RENAME (regen ⇒ reset tandem_e2e), CLAIM-CAS (one worker per event; stale claim TTL = at-least-once), POSTGRES-JSON (NUL + lone surrogates sanitize), REVIEWER-PROBE (artifact/dependency probes catch what mocks hide).
+- Prod: 2.69.0 → 2.70.0, container healthy, /rpc/meta/version = 2.70.0, rollback = compose-backup-tandem-2.69.0.yaml on CT102.
