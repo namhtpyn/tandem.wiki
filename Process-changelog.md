@@ -146,3 +146,9 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Governor: FULL-LANES held all pass (0 watchdog P1/P2 per 6 ships/24h).
 - New ship-chain laws (references/ship-chain.md): BUNDLE-REACHABILITY (side-effect imports are tree-shaken — explicit arming + .output grep), BULLMQ JOBID (no ':' in custom ids; removeOnFail frees ids), MIGRATION-RENAME (regen ⇒ reset tandem_e2e), CLAIM-CAS (one worker per event; stale claim TTL = at-least-once), POSTGRES-JSON (NUL + lone surrogates sanitize), REVIEWER-PROBE (artifact/dependency probes catch what mocks hide).
 - Prod: 2.69.0 → 2.70.0, container healthy, /rpc/meta/version = 2.70.0, rollback = compose-backup-tandem-2.69.0.yaml on CT102.
+
+## 2026-11-05 — #325/#326 channels slice 3 watchdog health (v2.72.0), 4 review rounds (9 findings all fixed, r4 = 0/0)
+- Governor: FULL-LANES (0 watchdog P1/P2 / 5 ships 24h).
+- Shipped: `channels:health` stamp contract (SPEC-first) — per-enabled-config `{connected, healthCap, healthOk, lastSyncOkAt}`; transport stamp independent of sink delivery; null disambiguated (never-synced alertable after grace vs telemetry fault vs no-capability); parse-dropped configs stamped connected:false (canonical-key law — raw-vs-canonical key mismatch grew phantom alerts, byte-verified by reviewer); optional `health()` on ChannelAdapter.
+- New probe-authoring law (5): SCHEMA-SYMMETRY — UNIONed subqueries across different tables must check real column names (`channel_events.received_at` vs `channel_outbox.created_at`); the double-run validation caught it pre-ship.
+- Prod: 2.71.0 → 2.72.0, container healthy, /rpc/meta/version = 2.72.0, rollback = compose-backup-tandem-2.71.0.yaml on CT102. Probe channel-health checks live (silent: no channel configured yet — empty-array stamp, self-gating as specced).
