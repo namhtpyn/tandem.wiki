@@ -152,3 +152,13 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Shipped: `channels:health` stamp contract (SPEC-first) — per-enabled-config `{connected, healthCap, healthOk, lastSyncOkAt}`; transport stamp independent of sink delivery; null disambiguated (never-synced alertable after grace vs telemetry fault vs no-capability); parse-dropped configs stamped connected:false (canonical-key law — raw-vs-canonical key mismatch grew phantom alerts, byte-verified by reviewer); optional `health()` on ChannelAdapter.
 - New probe-authoring law (5): SCHEMA-SYMMETRY — UNIONed subqueries across different tables must check real column names (`channel_events.received_at` vs `channel_outbox.created_at`); the double-run validation caught it pre-ship.
 - Prod: 2.71.0 → 2.72.0, container healthy, /rpc/meta/version = 2.72.0, rollback = compose-backup-tandem-2.71.0.yaml on CT102. Probe channel-health checks live (silent: no channel configured yet — empty-array stamp, self-gating as specced).
+
+## 2026-11-05 — #322/#323/#324 channels slice 2 reply relay (v2.71.0), 6 review rounds (21 findings all fixed, r6 = 0/0)
+- Governor: FULL-LANES (0 watchdog P1/P2 / 4 ships 24h).
+- Shipped: `channel_outbox` persist-ALL-then-enqueue per mapped thread, unique `(adapter,run_id,thread_ref)`, per-thread ordering head gate, adapter-down deferral parity, CAS-loss re-kicks, once-per-process boot sweep, pair-aware maxLen cap.
+- New ship-chain law: RERUN-SILENT-SKIP (a rerun of a failed Release run can serve stale main and skip tagging — recover via fix-typed retry train).
+
+## 2026-11-05T23:12Z — cron-critic pass (23:00 UTC run)
+- Governor: FULL-LANES holds (0 watchdog prod P1/P2 / 6 ships in rolling 24h).
+- Diff review (defect + SPEC-attack lenses) on #322 (v2.71.0) & #325 (v2.72.0): SPEC-first + blind-review merge gate verified; 0 findings.
+- Probe green 2x (`rc=0`); pending/memory queue empty; Runbooks.md + Process-changelog.md synced to wiki; no process change warranted.
