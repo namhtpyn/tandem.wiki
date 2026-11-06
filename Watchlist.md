@@ -77,3 +77,8 @@
 ## Waiting-answer strand shape (#314 class, PROBED 2026-11-06 — probe 5f arm `strand`)
 - tasks in a waiting_answer-CATEGORY status with NO PENDING ANSWER obligation where the newest ANSWER resolution (`max(coalesce(resolved_at, created_at))`) landed AFTER `tasks.updated_at` = the strand #314 closed (cancel-before-CAS race, or any writer that leaves the flow without cancelling). Category-based (resolve task_statuses), never seeded ids. Manual parks (park write is newest) and live questions (PENDING row) stay silent. Same two-pass + dedupe.
 - 5f validation (2026-11-06): seeded 2 illegal + 5 legal shapes on tandem_e2e → exactly the 2 illegal selected (controls excluded); live block 3x through a fake-CT harness → SILENT / ALERT(both arms) / SILENT(dedupe); prod double-run rc=0 silent; blind reviewer ZERO FINDINGS.
+
+## Probe versioning (#331, every critic pass)
+- Live probe must be byte-identical to `origin/dev:scripts/tandem-prod-probe.sh`; drift check command + rc table in Runbooks "Probe deploy".
+- Probe feature floors are code constants (retention 2.74.0, sweep 2.55.2) — a fresh state dir cannot arm a pre-feature image.
+- Inspection runs with a non-default `TANDEM_CT_ADDR` MUST set `TANDEM_PROBE_STATE` (the probe refuses to write the prod trail otherwise).

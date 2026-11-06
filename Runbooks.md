@@ -96,3 +96,8 @@
 - **Probe-edit anchor law (#205 pass, 2026-11-02):** a partial `old_string` anchor ('STR=$(e') matched the wrong occurrence and mangled the probe's stranded block mid-edit — caught by post-patch `sed -n` review (and would fail `bash -n`). Script edits anchor on FULL unique lines, verify with `bash -n`, then the usual double-run validation.
 - **MUTATION-LOOP CHECKOUT LAW (2026-11-04, #304 pass; hit 2x, two redo rounds):** commit (or stash) ALL working-tree edits BEFORE any mutation-verify loop that restores via `git checkout -- <file>` — the restore silently reverts uncommitted work to HEAD and the next run measures the WRONG baseline. Same class as fanout-clobber: every mutation run must start from a KNOWN ref. Commit first, mutate, run, `git checkout --`, re-verify baseline.
 - **Assert-message eager-evaluation law (#304 pass):** a template-literal message passed to `expect(x, \`...${JSON.stringify(obj)}...\`)` evaluates even when the assert PASSES — stringify of mock-captured drizzle objects throws 'cyclic structure' and fails a green test. Build primitives-only summaries (keys + typeof-coerced fields) for assertion messages; never stringify captured builder objects.
+
+## Probe deploy (repo → profile; #331, 2026-11-06)
+- Source of truth: `scripts/tandem-prod-probe.sh` on `origin/dev`. Live: `/root/.hermes/profiles/nampa/scripts/tandem-prod-probe.sh` — a deploy, NEVER edited in place.
+- Deploy: extract `scripts/check-probe-drift.sh` from `origin/dev`, then `bash /tmp/check-probe-drift.sh --deploy` (atomic temp+size+mv); run the live probe twice (rc=0, empty stdout).
+- Drift: rc 0 clean · 1 = deploy from repo · 2 = fetch/ref/path/deploy broken · 3 = test flag leaked (TANDEM_PROBE_TEST).
