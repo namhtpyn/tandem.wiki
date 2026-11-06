@@ -162,3 +162,7 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Governor: FULL-LANES holds (0 watchdog prod P1/P2 / 6 ships in rolling 24h).
 - Diff review (defect + SPEC-attack lenses) on #322 (v2.71.0) & #325 (v2.72.0): SPEC-first + blind-review merge gate verified; 0 findings.
 - Probe green 2x (`rc=0`); pending/memory queue empty; Runbooks.md + Process-changelog.md synced to wiki; no process change warranted.
+
+## 2026-11-06T01:45Z — #327/#328 channels slice 4 settings UI (v2.73.0), 6 review rounds (cap: r6 converged 2 findings fixed post-cap, dissent logged in PR body)
+- Recovered dead 23:06Z pass mid-state (uncommitted r5 fixes, half-done key→content refactor); r5 4 findings fixed, r6 2 converged findings fixed (atomic CAS setSettingIfUnchanged + single-row list snapshot; health-stamp element guard). Fix round caught a live ms-vs-µs base-precision bug (postgres now() rows refused every CAS write) — date_trunc comparison, e2e-pinned.
+- Prod: tag v2.73.0 (release+docker jobs success), bump verified (image+health, public 200, /rpc/meta/version match). Governor: FULL-LANES (0 watchdog P1/P2 / 5 ships 24h). New laws: ATOMIC-CAS, CAS-BASE-PRECISION (Runbooks). mcp-service stdio flake 1x (rerun green, zero shared surface).
