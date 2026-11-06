@@ -180,3 +180,8 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Blind review: 6 rounds (cap), 57 findings incl. cross-lens duplicates; all fixed except 1 rejected with evidence (ghostset empty-set aggregate returns its row); round-6 fixes merged per cap with dissent logged in the PR body.
 - Detector fixes proven by review: unhealthy substring, retention epoch-ms vs s (dead arm since #266), queue leg pointed at the OmniRoute redis (dead), chan_stamp absent arm, wedge/strand confirmation, feature-floor constants, P0 labelling, dedupe age normalization, atomic deploy.
 - Verified: live byte-identical, 2× rc=0 empty stdout, drift rc=0, 6/6 unit tests, CI green. No release/tag (tooling-only; dev carries it to the next train).
+
+## 2026-11-06 ~17:30Z triage — #333 inline assignee → PR #334 → v2.75.0
+- Governor FULL-LANES (burn 0/4 ships 24h). Product lane: list Assignee cell + card assignee line are one employee-tier select (`tasks.update`), optimistic with settle-based retirement, run-lock parity, VIEWER text. SPEC UI-laws bullet first.
+- Blind review 4 rounds / 14 findings, r4 0/0 MERGE-OK. Gates: ts/lint/fmt 0, unit 964, coverage 99.69/99.61, build 0, e2e 101 passed 0 failed. Prod 2.75.0 healthy, public 200, version RPC 2.75.0.
+- OPS: dockhand moved to eden — prod bump now via the API/upgrade script on eden; old CT102 volume path retired; `None`-tag bug fixed in the dockhand-ops script after it produced `:2.75.0None` + `manifest unknown` (propagation).
