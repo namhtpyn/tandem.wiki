@@ -185,3 +185,9 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Governor FULL-LANES (burn 0/4 ships 24h). Product lane: list Assignee cell + card assignee line are one employee-tier select (`tasks.update`), optimistic with settle-based retirement, run-lock parity, VIEWER text. SPEC UI-laws bullet first.
 - Blind review 4 rounds / 14 findings, r4 0/0 MERGE-OK. Gates: ts/lint/fmt 0, unit 964, coverage 99.69/99.61, build 0, e2e 101 passed 0 failed. Prod 2.75.0 healthy, public 200, version RPC 2.75.0.
 - OPS: dockhand moved to eden — prod bump now via the API/upgrade script on eden; old CT102 volume path retired; `None`-tag bug fixed in the dockhand-ops script after it produced `:2.75.0None` + `manifest unknown` (propagation).
+
+## 2026-11-06 ~19:45Z triage — #336 category-gate sweep → PR #337 → v2.75.1
+- Governor FULL-LANES (burn 0/5 ships 24h). Audit lane: 11 lifecycle gates still compared `task.status` to the seeded uuids while the UI gates by CATEGORY — a custom in-review status 400'd every verdict, parkRound silently missed (wedged round, no probe shape), unblock-resume never re-fired, abandon refused.
+- SPEC first: CATEGORY-GATE LAW (every gate resolves `task_statuses.category`; seeded uuids are landing/write targets only; guarded writes pin the status READ; a category edit is load-bearing for tasks already in it). Converted ask / verdicts / escalate / park / abandon / terminal / hold re-fire / unblock-resume / reaper route+bounce / proposal terminal; dropped the unused DOING_STATUS export.
+- Blind review r1 6 P3 (all fixed), r2 ZERO both lenses. Gates: ts/lint/fmt 0, unit 985, coverage 1001 @99.69/99.61, build 0, e2e 101/0, CI green. Release run success (release+docker), prod 2.75.1 healthy, public 200, version RPC match, probe rc=0.
+- Process: the reported retention-leg shuffle failure was DISPROVED (3 full runs + 3 seeded reshuffles green) — rejected with evidence, not fixed.
