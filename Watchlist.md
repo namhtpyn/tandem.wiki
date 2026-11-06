@@ -6,6 +6,12 @@
 - db/redis containers up; redis queue keys present
 - `/health/ready` 503 now ALSO fires on settings corruption (v2.59.0, #123): ready-503 with db+migrations fine = a known settings key fails its write-shape validation (details in server logs: `readiness: corrupt settings — key (reason)`); a wrong TANDEM_VAULT_KEY presents the same way via the oidc_providers envelope check — by design, fix the env not the row
 
+## Retention watchdog (v2.74.0, #266 — probe section 5e, every 10 min)
+- `retention_last_attempt` stale >25h or absent >1h past the post-retention deploy = the daily retention leg is NOT RUNNING (tick not invoking it, or its settings read dies before the first write) → server logs 'retention leg failed (retrying after 15m)'
+- attempts fresh but `retention_last_run` absent >1h or stale >25h = RUNS BUT NEVER COMPLETES (every pass failing) → the warn line names the error; leg work is idempotent+bounded so the fix is deploy-side
+- the past-horizon retained-transcript COUNT (state file `retention-history`) is ops visibility, NEVER alert-keyed: a backlog larger than one day's 500-row batch legally drains over several days; inflow above the batch is a capacity decision (raise RETENTION_BATCH or shorten the 30d horizon)
+- manual check: `select key,value from settings where key like 'retention%'` on CT102 db; a first-ever pass stamps both rows within 5s of boot
+
 ## Run hygiene (every pass, SQL on CT102 db)
 - ghost RUNNING rows (#147, probe `ghostset`): RUNNING past the run_timeout_ms SETTING + 5 min margin — settings-aware (prod run_timeout_ms=7200000 = 2h, so cutoff is 2h05m; the retired fixed-40min `stale` check false-alarmed legitimate long runs against exactly this setting). Probe fires only on TWO consecutive positives and dedupes by run-id fingerprint set (unchanged set = silent; changed set = re-alert with new ids). ghost_running > 0 across 2 passes = the reaper is dead or its DB read fails — check the rate-limited 'stale-run reaper sweep failed' warns in server logs (REAPER LIVENESS LAW, #147), and remember one ghost row starves that agent's dispatch cap (tasks_per_agent=1)
 - overlapping runs per employee (same employee, intersecting [started_at, finished_at]) → should be ZERO after cap fix; recurrence = cap regression

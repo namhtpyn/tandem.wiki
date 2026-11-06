@@ -1,4 +1,5 @@
 # Tandem process changelog
+- 2026-11-06 — #266 retention leg shipped (v2.74.0): transcript blanking past 30d horizon on terminal tasks (rows kept), resolved obligations deleted except on tasks with a live PENDING round, expired sessions deleted; stamp throttle 24h + attempt stamp + 15m failure backoff + sync re-entry guard. Blind-review: 6 rounds × 2 lenses, 14 findings (4 P1), all fixed; r6 cap decision logged. Probe 5e two-arm watchdog (attempt-stale / never-completes), count kept ops-only after 3 false-alarm-prone state-keyed iterations.
 
 ## 2026-10-30 11:15 UTC — cron-critic pass
 
