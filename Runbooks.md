@@ -101,3 +101,6 @@
 - Source of truth: `scripts/tandem-prod-probe.sh` on `origin/dev`. Live: `/root/.hermes/profiles/nampa/scripts/tandem-prod-probe.sh` — a deploy, NEVER edited in place.
 - Deploy: extract `scripts/check-probe-drift.sh` from `origin/dev`, then `bash /tmp/check-probe-drift.sh --deploy` (atomic temp+size+mv); run the live probe twice (rc=0, empty stdout).
 - Drift: rc 0 clean · 1 = deploy from repo · 2 = fetch/ref/path/deploy broken · 3 = test flag leaked (TANDEM_PROBE_TEST).
+
+## UI/route defaults (#339 r6, P2, 2026-11-06)
+- **ROUTE-DERIVED DEFAULT LAW:** a form default derived from route/URL state (active scope, filter, entity id) must be scoped to the branch that OWNS it. `row?.x ?? propDefault ?? NONE` applies the route default to EDIT rows whose field is null and silently mutates them on save (the update payload carries the field) — write the branch explicitly (`row ? row.x ?? NONE : default ?? NONE`), mark the prop create-only, and pin BOTH branches (create inherits, edit never does). A derived default that is not RESOLVABLE (unknown id) must fall back to none — never into a payload the server rejects.
