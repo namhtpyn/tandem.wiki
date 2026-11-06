@@ -68,7 +68,7 @@
 - FULL AUTO on all lanes (owner ungated 'proposal' 2026-10-31): bugs, watchdog hits, audits, tech-debt, AND new-direction product features ship autonomously - the SPEC diff documents every decision
 - bump script pre-flight aborts on non-idle prod (live runs or claimable work) - BUMP-ABORT exit 3 = retry next pass
 - monthly restore drill (critic, first pass of month): rehearse row restore + tag re-pin on the TEST stack
-- bump script lives at /tmp/tandem-bump.sh locally + scp'd to CT102 per ship - /tmp is ephemeral, recreate from this skill if missing
+- prod bump: run the dockhand-ops upgrade script ON eden (API `?env=1`), never the retired /tmp/tandem-bump.sh on CT102 — dockhand moved 2026-11-06; see ship-chain "prod bump"
 - OIDC registry RESIDUAL (post-#61, 2026-10-30 11:12 UTC): prod row re-encrypted in place (v1 envelope, 397 B, decrypt roundtrip identical; verified via `POST /rpc/auth/config` unchanged + probe `oidc_plain`=0 + unit tests in #65). Backup row: cron/output/tandem/issue61-backup-20261030-1111.json (rollback = restore verbatim; plaintext read-fallback stays). Watchdog probe now alerts on `oidc_plaintext_row`. Pre-rewrite pg dumps still hold the plaintext secret — IdP-side rotation optional if retention requires.
 
 ## Dead-round wedge shape (#292 class, PROBED 2026-11-06 — probe 5f arm `wedge`)
