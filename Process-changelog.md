@@ -199,3 +199,11 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Gates: typecheck/lint/fmt 0, unit 991/991, build 0, e2e full 102 passed / 0 failed (1 unrelated flake retried green), CI green on every final head.
 - Prod: tag v2.76.0 (release + docker jobs success), dockhand bump on eden (job success): image healthy 2.76.0, public 200, `/rpc/meta/version` = 2.76.0. No DB migration; rollback = re-pin 2.75.1 (compose backup on CT102).
 - Process change warranted (signal: three P2s in one feature's UI-state wiring): ROUTE-DERIVED DEFAULT LAW added to Runbooks/ship-chain. Follow-up: #341 item 1 shipped here (create inherits scope); item 2 (task-detail back link keeps the scope) open.
+
+## 2026-11-06T23:12Z — cron-critic pass
+- Governor: 0 watchdog prod P1/P2 (24h) / 6 ships (24h) = burn 0 → FULL-LANES.
+- Dead-man's switch & 24/7 creep scan: all 3 crons healthy; 0 creep hits across jobs.json + tandem-ops skill.
+- Diff review (two-lens: defect + adversarial SPEC-attack) & SPEC-first & blind-review gate audit: PRs #327 (v2.73.0), #329 (v2.74.0), #332 (#331 probe versioning), #334 (v2.75.0), #337 (v2.75.1), #340 (v2.76.0) all carry SPEC.md first-commit contracts, recorded blind-review ledgers (0 findings or cap-6/7 with dissent logged), and pass both review lenses with 0 findings.
+- Probe drift & verification:  rc=0 (live probe byte-identical to origin/dev); live probe executed twice consecutively (rc=0, empty stdout both runs); 24h probe green ratio 176/179 (single transient SSH hiccup at 12:34Z self-healed by 12:41Z).
+- Memory queue triage: 2 proposals (, ) triaged — applied 3 valid compactions via  tool (freed 57 chars to 96% budget), rejected autonomy/critic-duty truncation, archived both JSONs to , queue empty (0 remaining).
+- Process change / Watchlist & Wiki sync: no change warranted to crons/prompts; synced Watchlist + Process-changelog across skill (), local , and .
