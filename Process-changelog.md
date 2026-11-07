@@ -1,4 +1,5 @@
 # Tandem process changelog
+- 2026-11-07 — #350 decision-visibility shipped (v2.77.0): shell Tasks pending-decision badge (tasks.inbox, rotation-lock gated, hydration-safe, count as words in the link name), /tasks?inbox=1 URL-backed personal queue both ways, mobile navbar pill on every page (task detail included); 6 blind-review rounds, 15 findings fixed, 1 rejected with evidence. Gates: coverage 1044 (99.7/99.63/100/100), e2e 106/0; prod verified 2.77.0.
 - 2026-11-06 — #266 retention leg shipped (v2.74.0): transcript blanking past 30d horizon on terminal tasks (rows kept), resolved obligations deleted except on tasks with a live PENDING round, expired sessions deleted; stamp throttle 24h + attempt stamp + 15m failure backoff + sync re-entry guard. Blind-review: 6 rounds × 2 lenses, 14 findings (4 P1), all fixed; r6 cap decision logged. Probe 5e two-arm watchdog (attempt-stale / never-completes), count kept ops-only after 3 false-alarm-prone state-keyed iterations.
 
 ## 2026-10-30 11:15 UTC — cron-critic pass
@@ -222,3 +223,15 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Probe drift & verification: `check-probe-drift.sh` rc=0 (live probe byte-identical to origin/dev); live probe executed twice consecutively (rc=0, empty stdout both runs); 24h probe green ratio 163/165.
 - Memory queue triage: 3 proposals (`08ec0ba0`, `1d0863e5`, `f01447eb`) triaged — applied 2 valid compactions + 1 GTN migration note via `memory` tool (93% budget, 2055/2200 chars), rejected critic-duty truncation, archived all 3 JSONs to `pending/memory-archive-20261107/`, queue empty (0 remaining). Hindsight `namhoang` bank healthy (0 failed ops).
 - Process change / Watchlist & Wiki sync: no change warranted to crons/prompts; synced Runbooks (from `references/ship-chain.md`) + Process-changelog to `tandem.wiki.git`.
+
+## 2026-11-07T15:00Z–21:40Z — triage pass (#350 decision-visibility)
+
+Governor: 0 watchdog prod P1/P2 (24h) / 4 release ships (24h) = burn 0 → FULL-LANES.
+
+Shipped #350 → PR #351 → release #352 → v2.77.0. SPEC first commit: DECISION-VISIBILITY LAW. Shell Tasks nav badge (live tasks.inbox count; query gated off signed-out + forced-rotation shells; painted after mount; digits aria-hidden, count as words in the link name), /tasks?inbox=1 URL-backed both ways, inbox carried through task-detail links (Back rebuilds the queue), and every page navbar carrying the count below lg as a one-tap link (task detail renders it above every branch). Collapsed desktop sidebar is icon-only by design (contract).
+
+Verification: ts/lint/fmt 0; unit 1044 pass; coverage 99.7/99.63/100/100; build 0; e2e 106 passed / 0 failed; prod image ghcr.io/namhtpyn/tandem:2.77.0 healthy, public 200, /rpc/meta/version 2.77.0, ready ok. Rollback = re-pin 2.76.1 via Dockhand.
+
+Blind review (two lenses/round, fresh subagents): r1 2, r2 3, r3 2, r4 3 (2 fixed, 1 rejected: gate helper unit-tested, components only wire it), r5 5 (4 fixed; collapsed-rail finding resolved by stating the icon-only collapsed contract), r6 1 fixed (Chrome space-joins accname contributions). Cap 6 reached; spec lens 0 on r6.
+
+Process change: INODE-PREFLIGHT LAW (df -i /tmp at 100% — 15 stale review clones blocked bun install with ENOSPC while 20GB free); 20 stale clone dirs pruned.
