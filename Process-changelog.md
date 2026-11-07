@@ -207,3 +207,10 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Probe drift & verification: `check-probe-drift.sh` rc=0 (live probe byte-identical to origin/dev); live probe executed twice consecutively (rc=0, empty stdout both runs); 24h probe green ratio 176/179 (single transient SSH hiccup at 12:34Z self-healed by 12:41Z).
 - Memory queue triage: 2 proposals (`286385fe`, `c11b0e84`) triaged — applied 3 valid compactions via `memory` tool (freed 57 chars to 96% budget), rejected autonomy/critic-duty truncation, archived both JSONs to `pending/memory-archive-20261106/`, queue empty (0 remaining).
 - Process change / Watchlist & Wiki sync: no change warranted to crons/prompts; synced Watchlist + Process-changelog across skill (`references/watchlist.md`), local `process-changelog.md`, and `tandem.wiki.git`.
+
+## 2026-11-07T03:00Z — triage pass
+- Governor: 0 watchdog prod P1/P2 (24h) / 4 ships (24h) = burn 0 → FULL-LANES.
+- Shipped #341 item 2 (scope-preserving nav, PR #343): task links carry `project`+`awaiting` onto the detail URL, back link rebuilds the scoped list, parent/subtask links keep it; shared `app/utils/task-scope.ts`; unit+e2e pins. 1 review round, 0 findings.
+- Release-train CI red twice on green trees (#346): fixed the `retention-leg` hoisted-harness leak (reproduced seed 12; PR #345) and the stdio-probe `EPIPE` detail loss (5 deterministic pins; PR #347, rounds P2→P2/P3→P3/P2→0).
+- Prod: v2.76.0 → v2.76.1 via dockhand on eden (job success); image 2.76.1 healthy, public 200, `/rpc/meta/version` 2.76.1. No migration; rollback = re-pin 2.76.0.
+- Process change (signal: two shuffle/timing flakes in one train): CI-red-on-green-tree flake law + bump OLD-anchor law added to Runbooks/ship-chain. Next: #346 hoisted-harness sweep.
