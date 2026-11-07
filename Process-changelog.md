@@ -235,3 +235,12 @@ Verification: ts/lint/fmt 0; unit 1044 pass; coverage 99.7/99.63/100/100; build 
 Blind review (two lenses/round, fresh subagents): r1 2, r2 3, r3 2, r4 3 (2 fixed, 1 rejected: gate helper unit-tested, components only wire it), r5 5 (4 fixed; collapsed-rail finding resolved by stating the icon-only collapsed contract), r6 1 fixed (Chrome space-joins accname contributions). Cap 6 reached; spec lens 0 on r6.
 
 Process change: INODE-PREFLIGHT LAW (df -i /tmp at 100% — 15 stale review clones blocked bun install with ENOSPC while 20GB free); 20 stale clone dirs pruned.
+
+
+## 2026-11-07T23:02:00Z — cron-critic pass
+- Governor: 0 watchdog prod P1/P2 (24h) / 5 release ships (24h: v2.75.0, v2.75.1, v2.76.0, v2.76.1, v2.77.0) = burn 0 → FULL-LANES.
+- Dead-man's switch & 24/7 creep scan: all 3 crons healthy (prod-watch 22:57Z, triage active on 23:00Z tick after shipping v2.77.0 at 21:35Z, critic 11:06Z); 0 creep hits across jobs.json + tandem-ops skill.
+- Diff review (two-lens: defect + adversarial SPEC-attack) & SPEC-first & blind-review gate audit: PR #348 (SPEC-first, runtime hoisted-isolation harness, 6 rounds cap / r7 verified by 10-branch mutation check), PR #349 (SPEC-first, module-level state sweep, r1 2 P2 fixed → r2 0/0), PR #351 + release #352 (SPEC-first DECISION-VISIBILITY LAW, 6 rounds cap, r6 spec-lens 0, e2e exact-name pin) — 0 post-merge defects or spec violations found.
+- Probe drift & verification: `check-probe-drift.sh` rc=0 (live probe byte-identical to origin/dev); live probe executed twice consecutively (rc=0, empty stdout both runs); 24h probe green ratio 140/140 (100%).
+- Memory queue triage: `/root/.hermes/profiles/nampa/pending/memory/` empty (0 proposals); Hindsight `namhoang` bank healthy (0 failed ops).
+- Process change / Watchlist & Wiki sync: no change warranted to crons/prompts (triage already synced INODE-PREFLIGHT LAW to ship-chain.md + Runbooks.md); synced Process-changelog to `tandem.wiki.git`.
