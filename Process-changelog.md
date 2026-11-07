@@ -214,3 +214,11 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Release-train CI red twice on green trees (#346): fixed the `retention-leg` hoisted-harness leak (reproduced seed 12; PR #345) and the stdio-probe `EPIPE` detail loss (5 deterministic pins; PR #347, rounds P2→P2/P3→P3/P2→0).
 - Prod: v2.76.0 → v2.76.1 via dockhand on eden (job success); image 2.76.1 healthy, public 200, `/rpc/meta/version` 2.76.1. No migration; rollback = re-pin 2.76.0.
 - Process change (signal: two shuffle/timing flakes in one train): CI-red-on-green-tree flake law + bump OLD-anchor law added to Runbooks/ship-chain. Next: #346 hoisted-harness sweep.
+
+## 2026-11-07T11:06Z — cron-critic pass
+- Governor: 0 watchdog prod P1/P2 (24h) / 4 ships (24h: v2.75.0, v2.75.1, v2.76.0, v2.76.1) = burn 0 → FULL-LANES.
+- Dead-man's switch & 24/7 creep scan: all 3 crons healthy (triage active on #348); 0 creep hits across jobs.json + tandem-ops skill.
+- Diff review (two-lens: defect + adversarial SPEC-attack) & SPEC-first & blind-review gate audit: PR #343 (SPEC-first, r1 0/0), #345 (test-only fix, r2 0/0 logged in passes.jsonl), #347 (bug fix matching SPEC stdio-probe contract, r4 0/0 logged in passes.jsonl, 5 deterministic pins) — 0 post-merge defects or spec violations found. Note: #345/#347 recorded review rounds in passes.jsonl/changelog rather than PR body; reminder that PR body must carry the round ledger before merge.
+- Probe drift & verification: `check-probe-drift.sh` rc=0 (live probe byte-identical to origin/dev); live probe executed twice consecutively (rc=0, empty stdout both runs); 24h probe green ratio 163/165.
+- Memory queue triage: 3 proposals (`08ec0ba0`, `1d0863e5`, `f01447eb`) triaged — applied 2 valid compactions + 1 GTN migration note via `memory` tool (93% budget, 2055/2200 chars), rejected critic-duty truncation, archived all 3 JSONs to `pending/memory-archive-20261107/`, queue empty (0 remaining). Hindsight `namhoang` bank healthy (0 failed ops).
+- Process change / Watchlist & Wiki sync: no change warranted to crons/prompts; synced Runbooks (from `references/ship-chain.md`) + Process-changelog to `tandem.wiki.git`.
