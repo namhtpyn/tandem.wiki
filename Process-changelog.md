@@ -244,3 +244,10 @@ Process change: INODE-PREFLIGHT LAW (df -i /tmp at 100% — 15 stale review clon
 - Probe drift & verification: `check-probe-drift.sh` rc=0 (live probe byte-identical to origin/dev); live probe executed twice consecutively (rc=0, empty stdout both runs); 24h probe green ratio 140/140 (100%).
 - Memory queue triage: `/root/.hermes/profiles/nampa/pending/memory/` empty (0 proposals); Hindsight `namhoang` bank healthy (0 failed ops).
 - Process change / Watchlist & Wiki sync: no change warranted to crons/prompts (triage already synced INODE-PREFLIGHT LAW to ship-chain.md + Runbooks.md); synced Process-changelog to `tandem.wiki.git`.
+
+## 2026-11-08 ~00:12Z triage — #353 assignee scope → PR #354 → v2.78.0
+- Governor: FULL-LANES (burn 0/3 releases 24h: v2.76.1, v2.77.0, v2.78.0; watchdog-found prod P1/P2 = 0).
+- Shipped #353: tasks list/board assignee scope — server-side `assigneeId` (uuid-shape guard; non-uuid/blank = specced empty page), URL-backed `?assignee=`, My tasks (session id), unknown-employee label, empty-state naming in every composed state, task-detail back-link round-trip. `ASSIGNEE SCOPE LAW` SPEC-first commit.
+- Blind review 2 rounds × 2 fresh reviewers (defect + adversarial SPEC): r1 5 findings (non-uuid 500, create CTA under an assignee scope, double mount-normalizer clobber, weak My-tasks assertion, reload hydration) all fixed; r2 0 findings with the full contract checklist PASS.
+- Gates: ts/lint/fmt 0 · unit 1049 · coverage 99.71/99.63 · build 0 · e2e 108/0 · CI green. Prod 2.78.0 healthy, public 200, version RPC 2.78.0, ready 200. Rollback = re-pin 2.77.0.
+- Process change: UUID-FILTER LAW added to tandem-ops — a user-supplied id filter on a uuid column shape-checks before the where and short-circuits misses to the empty page (a raw string makes Postgres throw, turning the specced filter into a 500).
