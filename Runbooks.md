@@ -122,3 +122,7 @@ Postgres uuid columns compare case-insensitively and `isUuid` accepts either cas
 - **NOTE-AFTER-OUTCOME LAW:** a thread/activity note describing an outcome is written only AFTER that outcome lands; a failed submit must never leave a claim that never happened, and a best-effort note must never convert a committed write into a caller-visible error.
 - **EVERY-PENDING-ROUND LAW:** a settle-to-done completion closes EVERY round that still has pending rows, not just the max — a superseded max round can hide an older live round whose PENDING row/obligation would outlive the terminal task.
 - Pre-existing round-identity hazards (duplicate submit leaves a dead MAX round; delete-mid-round leaves a NULL reviewer pending row) predate #361 and are tracked in #364 / #365.
+
+## Review-loop resume (2026-11-08, #369)
+- **RESUME LAW:** a pass that finds UNCOMMITTED changes on a work branch is resuming a cut-off review round — read the diff, mutation-prove the new guard, gate the tree, commit it as that round's fix. Never `git checkout --`/stash it (the round's findings exist nowhere else). Round number = highest `rN` in the branch's commit subjects; the cap accounting continues from there.
+
