@@ -252,3 +252,9 @@ Process change: INODE-PREFLIGHT LAW (df -i /tmp at 100% — 15 stale review clon
 - Blind review 2 rounds × 2 fresh reviewers (defect + adversarial SPEC): r1 5 findings (non-uuid 500, create CTA under an assignee scope, double mount-normalizer clobber, weak My-tasks assertion, reload hydration) all fixed; r2 0 findings with the full contract checklist PASS.
 - Gates: ts/lint/fmt 0 · unit 1049 · coverage 99.71/99.63 · build 0 · e2e 108/0 · CI green. Prod 2.78.0 healthy, public 200, version RPC 2.78.0, ready 200. Rollback = re-pin 2.77.0.
 - Process change: UUID-FILTER LAW added to tandem-ops — a user-supplied id filter on a uuid column shape-checks before the where and short-circuits misses to the empty page (a raw string makes Postgres throw, turning the specced filter into a 500).
+
+## 2026-11-08 12:25Z — triage: REVIEWER EXISTENCE (#361) → v2.78.3
+- SPEC "Review law" REVIEWER EXISTENCE: write edge refuses an absent reviewer (BAD_REQUEST, stored ids grandfathered), round-lock diff canonicalizes legacy spellings; submit re-checks the roster (ghosts/junk drop with one thread NOTE written only on success; zero survivors closes EVERY pending round after the won done CAS); round-open rollback scoped to own row ids + created obligation ids; a lost submit flip tears down the round it opened.
+- 6 blind-review rounds × 3 lenses, 40 findings: 36 fixed, 4 pre-existing (filed #364 round identity / transactional round open; #365 NULL pending row on delete-mid-round; prod = 0 both).
+- Gates ts/lint/fmt 0 · unit 1075 · build 0 · e2e 117/0 · CI green; release PR #366 (merge commit) → v2.78.3; docker success; prod 2.78.3 healthy, public 200, version RPC 2.78.3. Rollback re-pin 2.78.2.
+- Laws added to skill + Runbooks: ROLLBACK-SCOPE, NOTE-AFTER-OUTCOME, EVERY-PENDING-ROUND.
