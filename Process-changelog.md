@@ -276,3 +276,9 @@ Process change: INODE-PREFLIGHT LAW (df -i /tmp at 100% — 15 stale review clon
 - 6 blind-review rounds x 2 fresh lenses (cap): 6/5/5/8/5/4 raw findings; all P1/P2 fixed in-branch except a pre-existing employee-name NUL 500 on employees.create (outside the diff) filed as #377. r6 P3 dissent accepted at cap (unreachable fail-closed suffix Error, duplicated plugin-cap constant, raw-vs-trimmed edge wording).
 - Gates ts/lint/fmt 0 · unit 1136 · build 0 · e2e 121/0 · CI green; release PR #378 (merge commit) → v2.78.6; docker success; prod 2.78.6 healthy, public 200, version RPC 2.78.6. Rollback re-pin 2.78.5.
 - Law added to skill + Runbooks: MEASURE-PARITY (quote the counting unit; match the enforcing layer's measure; pin the live dependency boundary).
+
+## 2026-11-09 08:00Z — #370/#371 reviewer turn removal, v2.78.6 → v2.78.7
+- Governor: 0 watchdog P1/P2 / 5 releases (24h) -> burn 0.0 -> FULL-LANES.
+- Shipped PR #379 (723e089): review-only run capture before delete, STOPPED CAS after commit, deleted-reviewer park guards resume the queue, task-wide mint lock, boot orphan-stop before the round matrix. SPEC REVIEW LAW → REVIEWER TURN REMOVAL.
+- Blind review 5 rounds x 3 lenses; final defect+SPEC ZERO; 2 r5 vacuity pins fixed. P3 #380 tracked (correction dispatch can lose the mint lock).
+- Gates: unit 1163, e2e 123, CI green. Release PR #381 -> v2.78.7; prod dockhand bump verified (image 2.78.7 healthy, public 200, version RPC 2.78.7).

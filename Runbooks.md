@@ -129,3 +129,7 @@ Postgres uuid columns compare case-insensitively and `isUuid` accepts either cas
 ## MEASURE-PARITY LAW (#367, 2026-11-09)
 - A numeric contract must name its counting unit, and the SPEC must quote the SAME measure the enforcing layer uses. zod `.max(100)` counts CODE POINTS; `string.length` / better-auth's `maximumNameLength` count UTF-16 code UNITS — a 60-emoji name passes a 100-code-point edge but is 120 units, and a 101-unit padded name is rejected by the edge before the handler trims.
 - When a cap mirrors a third-party default (api-key plugin `maximumNameLength: 32`), pin the LIVE acceptance boundary through the real dependency (mint exactly at the cap); a helper-only test proves nothing about the plugin/config pair the handler calls.
+
+## Vacuity pin-depth law (2026-11-09, #370/#371 pass)
+- A predicate pin asserts column + OPERATOR + VALUE (render `.toSQL()`; check `sql` AND `params`) — `toContain('"task_statuses"."category"')` survives inverting IN_REVIEW→WORKING.
+- An ordering pin needs a mock that ENFORCES the reordered predicate: flip the mocked task status on the settled write AND return no scan rows outside `in_review`; then moving the stop after the settle goes red. Call-count-only mocks pass both orderings.
