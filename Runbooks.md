@@ -133,3 +133,6 @@ Postgres uuid columns compare case-insensitively and `isUuid` accepts either cas
 ## Vacuity pin-depth law (2026-11-09, #370/#371 pass)
 - A predicate pin asserts column + OPERATOR + VALUE (render `.toSQL()`; check `sql` AND `params`) — `toContain('"task_statuses"."category"')` survives inverting IN_REVIEW→WORKING.
 - An ordering pin needs a mock that ENFORCES the reordered predicate: flip the mocked task status on the settled write AND return no scan rows outside `in_review`; then moving the stop after the settle goes red. Call-count-only mocks pass both orderings.
+
+## Vacuity pin-depth law
+- **SCHEMA-FIELD PIN AXES (2026-11-09, #377 pass):** a new or changed procedure schema field needs pins on FOUR axes, on BOTH the create and the update edge — (1) refusal of the illegal value, (2) acceptance of a legal value (proves the guard is not over-broad), (3) the clear path (`null` / omitted / `''` where legal), (4) the cap literal at its exact boundary (N-1 accepted, N refused). Three consecutive vacuity rounds on one diff found only these gaps: a refusal-only pin cannot see a helper swap (storable vs optional), a dropped `.nullable()`, or a cap typo, and a create-only pin leaves the update edge unguarded against the same swap. Pin the literal at every call site, not just the helper's own contract.

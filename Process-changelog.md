@@ -282,3 +282,9 @@ Process change: INODE-PREFLIGHT LAW (df -i /tmp at 100% — 15 stale review clon
 - Shipped PR #379 (723e089): review-only run capture before delete, STOPPED CAS after commit, deleted-reviewer park guards resume the queue, task-wide mint lock, boot orphan-stop before the round matrix. SPEC REVIEW LAW → REVIEWER TURN REMOVAL.
 - Blind review 5 rounds x 3 lenses; final defect+SPEC ZERO; 2 r5 vacuity pins fixed. P3 #380 tracked (correction dispatch can lose the mint lock).
 - Gates: unit 1163, e2e 123, CI green. Release PR #381 -> v2.78.7; prod dockhand bump verified (image 2.78.7 healthy, public 200, version RPC 2.78.7).
+
+## 2026-11-09T10:35Z triage — TEXT-STORABILITY (#377), v2.78.8
+- Governor: 0 watchdog-found prod P1/P2 / 6 releases in 24h -> burn 0/24h -> FULL-LANES.
+- Shipped #377 (PR #383 -> train #384 -> v2.78.8): SPEC TEXT-STORABILITY LAW — NUL throws at the driver (opaque 500) and an unpaired surrogate is rewritten to U+FFFD (stored corruption), so both are refused at the procedure edge with a field-named BAD_REQUEST while astral pairs stay accepted; every employee write text field + text-typed id guarded; rest of the app tracked in #382.
+- 6 blind-review rounds x 3 lenses; 25 findings; final round defect+vacuity ZERO; wording fixed post-cap with dissent in the PR body. Gates: ts/lint/fmt 0, unit 1197, build 0, e2e 123/0. Prod 2.78.8 healthy, version RPC 2.78.8. Rollback: re-pin 2.78.7.
+- Process: SCHEMA-FIELD PIN AXES law (above) added after three vacuity rounds found the same pin gaps.
