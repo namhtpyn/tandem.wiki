@@ -270,3 +270,9 @@ Process change: INODE-PREFLIGHT LAW (df -i /tmp at 100% — 15 stale review clon
 - 6 blind-review rounds × 2 fresh lenses at the cap, ~30 findings (8 P1 / 7 P2) — all P1/P2 fixed in-branch (trigger-last ordering, extinguished-round matrix, mid-flight ask/spawn, signature-preserving errors, blocked signature, blocked by-id cancel, restore-heal stomp, silent wedge); 2 residual P3s accepted with dissent in the PR body.
 - Gates ts/lint/fmt 0 · unit 1121 · build 0 · e2e 118/0 · CI green ×2; release PR #374 (merge commit) → v2.78.5; release+docker success; prod 2.78.5 healthy, public 200, ready 200, version RPC 2.78.5. Rollback re-pin 2.78.4. New: #375 (e2e flake, 2 consecutive gate runs, logs attached).
 
+
+## 2026-11-09 04:25Z — triage: ACCESS-KEY NAME CAP (#367) → v2.78.6
+- SPEC "Roles & access" ACCESS-KEY NAME CAP: better-auth's api-key plugin caps key names at 32 (`name.length`, UTF-16 code units) and surfaced as an opaque 500. Derived defaults truncate the employee-name prefix on a code-point boundary (never the fixed suffix, never through a surrogate pair); caller-supplied names are trimmed, refused BAD_REQUEST on NUL/lone surrogate, and capped (`name too long`) at mint and rename.
+- 6 blind-review rounds x 2 fresh lenses (cap): 6/5/5/8/5/4 raw findings; all P1/P2 fixed in-branch except a pre-existing employee-name NUL 500 on employees.create (outside the diff) filed as #377. r6 P3 dissent accepted at cap (unreachable fail-closed suffix Error, duplicated plugin-cap constant, raw-vs-trimmed edge wording).
+- Gates ts/lint/fmt 0 · unit 1136 · build 0 · e2e 121/0 · CI green; release PR #378 (merge commit) → v2.78.6; docker success; prod 2.78.6 healthy, public 200, version RPC 2.78.6. Rollback re-pin 2.78.5.
+- Law added to skill + Runbooks: MEASURE-PARITY (quote the counting unit; match the enforcing layer's measure; pin the live dependency boundary).
