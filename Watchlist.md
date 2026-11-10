@@ -78,6 +78,9 @@
 - tasks in a waiting_answer-CATEGORY status with NO PENDING ANSWER obligation where the newest ANSWER resolution (`max(coalesce(resolved_at, created_at))`) landed AFTER `tasks.updated_at` = the strand #314 closed (cancel-before-CAS race, or any writer that leaves the flow without cancelling). Category-based (resolve task_statuses), never seeded ids. Manual parks (park write is newest) and live questions (PENDING row) stay silent. Same two-pass + dedupe.
 - 5f validation (2026-11-06): seeded 2 illegal + 5 legal shapes on tandem_e2e → exactly the 2 illegal selected (controls excluded); live block 3x through a fake-CT harness → SILENT / ALERT(both arms) / SILENT(dedupe); prod double-run rc=0 silent; blind reviewer ZERO FINDINGS.
 
+## Stalled-review turn shape (#397 class, PROBED 2026-11-10 — probe 5f arm `stallrv`, v≥2.78.13)
+- tasks in an in_review-CATEGORY status holding a PENDING AI reviewer row in their CURRENT round (`round = max(round)`), older than 5 min, with NO RUNNING run on the task and no run started for that reviewer since the row was minted (`tr.started_at >= r.created_at`) — the crash window between the round-open transaction and the reviewer turn (#394 moved the dispatch after the commit). The dispatcher tick's `sweepStalledReviewTurns` re-fires it within seconds (60s grace), so a surviving shape past 5 min across two passes means the sweep itself is broken. Version-floored at 2.78.13; two-pass confirm + id-set dedupe (`stallrv.prev` / `stallrv.alerted`).
+
 ## Probe versioning (#331, every critic pass)
 - Live probe must be byte-identical to `origin/dev:scripts/tandem-prod-probe.sh`; drift check command + rc table in Runbooks "Probe deploy".
 - Probe feature floors are code constants (retention 2.74.0, sweep 2.55.2) — a fresh state dir cannot arm a pre-feature image.
