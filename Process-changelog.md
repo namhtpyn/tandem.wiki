@@ -485,3 +485,6 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Watchlist re-derivation: added probe 5f arm (d) (`stallrv` stalled-review turn shape, #397 class, v>=2.78.13) to `references/watchlist.md`. Process change: no change warranted (clean pass).
 - Memory queue: triaged 1 proposal (`b72145a0`) -> removed stale AWS GTN entry (memory 2,094/2,200, 95%), skipped duplicate GTN deploy entry, archived JSON to `pending/memory-archive-20261110/` (queue empty: 0 files). Hindsight `namhoang` bank healthy (0 pending ops).
 - Wiki sync: merged #397 changelog entry from wiki, synced Process-changelog.md, Runbooks.md (laws #399/#400/#406), and Watchlist.md (probe arm d) to tandem.wiki.git.
+
+## 2026-11-12 — #423 settle-clears-gating (v2.78.21)
+Both review-settle flips clear both gating origins + reset the park ladder in the same CAS write and re-gate from the landed status; a settled task the re-gate re-blocks is resolved by category in the three settle heals (`settledByOwner`). SPEC: SETTLE-CLEARS-GATING LAW. Other BLOCKED egresses: #427. Gate: 6 blind rounds (34 findings, all closed), unit 2415, e2e 125/0, prod 2.78.21.
