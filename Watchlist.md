@@ -88,3 +88,4 @@
 - Live probe must be byte-identical to `origin/dev:scripts/tandem-prod-probe.sh`; drift check command + rc table in Runbooks "Probe deploy".
 - Probe feature floors are code constants (retention 2.74.0, sweep 2.55.2) — a fresh state dir cannot arm a pre-feature image.
 - Inspection runs with a non-default `TANDEM_CT_ADDR` MUST set `TANDEM_PROBE_STATE` (the probe refuses to write the prod trail otherwise).
+- Probe 5f arm (a) `wedge` (v>=2.78.22): in_review OR a PAUSED gating block (origin resolves in_review, park null) with no PENDING row in max(round) and the newest verdict of that round newer than the task write. Declared scopes: #430 (later write masks), #431 (park), #432 (deleted origin).

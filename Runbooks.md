@@ -182,3 +182,11 @@ A PR that adds a SPEC law must pin each CLAUSE it states, not just the headline 
 
 ## PRE-CLAIM READ FAILURE LAW (2026-11-10, #406)
 Moving reads ahead of a claim converts a per-task failure into a queue-wide stall. The dispatcher scan takes ONE candidate per tick (oldest first), so any read that can fail deterministically (an undecryptable environment secret, a bad provider row) leaves that task at the head of the scan and every tick re-picks it — no other agent dispatches until a human moves it. When a claim is made atomic with its run row, the claim no longer removes the task from the scan; pair the read-first order with a DEFERRAL on read failure (`dispatch_after` at least +60s, push-later only so a longer failure-ladder backoff survives, and only for paths the scan actually picks — never a review turn), and pin the deferral's value AND its predicate.
+
+## Blind-review artifact laws (2026-11-12, #429 pass)
+- **STALE-REVIEW-ARTIFACT LAW:** regenerate the diff, then compare `grep '^index' <diff>` against `git hash-object` of every touched file BEFORE dispatching reviewers (the PR head ref lags a push; a stale diff costs whole rounds). Reviewer prompts carry the same check and answer STALE ARTIFACT instead of reviewing.
+- **UNCOMMITTED-FIX-LOSS LAW:** commit the round before any mutation loop; the first `git checkout --` restores HEAD and drops uncommitted fixes. Re-assert `git diff` after the last mutation.
+
+## Probe wedge arm scope (v2.78.22, #424)
+- The dead-round wedge arm covers in_review AND a PAUSED gating block from an in-review origin. Both branches: no PENDING row in `max(round)` (a void row counts) AND the newest VERDICT row of that round newer than the task's last write. Out of scope by declaration: a park's closed round (#431), a deleted origin status (#432); residual masking by a later task write (#430).
+- `--strand-sql <version> <cols>` emits the exact strand SQL (no state, no network); `--selfcheck` exit code is the gate check; the live copy is a deploy of `origin/dev` (drift check rc=0).
