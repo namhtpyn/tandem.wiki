@@ -1,5 +1,12 @@
 # Tandem process changelog
 
+## 2026-11-13 — v2.78.25: every block egress exhausts its origins + park ladder (#427)
+- `abandonTask`'s won cancel and `addNote`'s dispatch flip now clear `pre_block_status`/`park_from_status` and reset `park_rearm_attempts`/`park_rearm_after` in the SAME statement that lands the status (the #423 law, generalised).
+- Blind review r2 found a THIRD egress of the class: the idle-liveness bounce wrote `status: todo` with no status predicate, so a gating auto-block landing inside its scan window was yanked out of the block with `pre_block_status` left behind. Now CASes on the scanned status + the same exhaustion + an inspected `returning` (a lost CAS must not log a bounce it never performed).
+- SPEC: SETTLE-CLEARS-GATING LAW now states the general rule (every egress that ends a block's machine context; the block's own resume is the named exemption, keeping the ledger per #211).
+- Watchdog: `egress_origin` arm — non-paused row carrying a gating origin. Floor 2.78.25, ORIGINS-only (a restored ladder park legally keeps its ledger), own psql pass, column-degraded alert, version-shape + overflow guards, executable `--egress-sql` pin, wiring pins (pass gate / alert line / shipped-SQL / degraded alert), and a seeded e2e spec that executes the shipped bytes: fires on the leak, silent on a standing park, a gating block, a restored ladder and a clean row.
+- Review: 6 rounds × 2 lenses (cap), 24 findings closed, r4–r6 defect lens zero. Filed #443 (a note-dispatch out of a parked round strands that round — the round-side gap this left).
+
 ## 2026-10-30 11:15 UTC — cron-critic pass
 
 Signal: duplicate-evidence spam (anti-noise violation). Tandem-triage, while still scheduled through peak hours (runs 03:48–08:03 UTC), posted 5 comments on issue #62 (04:53–08:07 UTC) all restating `dangling_total=1`, plus one on #61 — zero new facts. Peak schedule was already corrected to `0 10-23,0 * * *` before this pass; the prompt lacked the concrete example.
