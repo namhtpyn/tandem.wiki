@@ -595,3 +595,10 @@ Signal: parallel audit fan-out (tech-debt + reliability lanes, one auditor each)
 - Process changes: (1) NEW LAW — a new SQL arm is not shippable until its live-pass CONSUMER exists and `--selfcheck` pins the wiring (two independent lenses found the emit-only arm; the #427 egress precedent existed and was not mirrored). (2) Blind-review ledger: 6 rounds, 32 findings, 0 open; cap decision logged (r6's 4×P3 were doc-truth only, arm bytes unchanged).
 - Follow-ups: #466 record-based ordering floor (mask-proof supersession infra), #467 flip→supersede atomicity, #468 split-timing per-verdict term.
 - Probe: live copy redeployed from origin/dev after the bump (md5 match), double-run rc=0 + empty stdout both. Vacuity 12/12 mutations red.
+
+## 2026-11-15 — #474 escalation-handoff heal (v2.78.37)
+Governor: watchdog prod P1/P2 rolling-24h = 0; ships 2 → burn 0/2 < 1 → FULL LANES.
+- The referral target is persisted by the flip's own statement (`task_reviews.referral_target_id`); a referral is satisfied ONLY by a row for its recorded target — `settleRound`, the removal matrix and the decided-round heal treat an unredeemed referral as owed.
+- The 5s tick re-fires an unredeemed referral past a 60s grace in ONE transaction with a scan-pinned stamp+status CAS (never settles; row last on the live path). Owner moves never waive the debt (row lands, roster kept); a requeue while owed refuses; an assignee target waives+parks once; a deleted escalator re-fires with a NULL author; a deleted target owes nothing.
+- 6 blind rounds × 2 lenses (cap), 18 findings (2 P1, 8 P2, 8 P3) all fixed; every behavioral guard vacuously proven (6 mutation runs). Prod 2.78.37 verified; rollback `/root/compose-pre-upg-work-ultranomic-net-20261115-031426.yaml` (eden).
+- Process change: E2E ARRAY-BIND LAW (Runbooks) — a CI-only `malformed array literal` from a JS array bound to `text[]`; seeds build an explicit `{…}` literal.
