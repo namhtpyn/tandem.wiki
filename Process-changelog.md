@@ -674,3 +674,15 @@ Loop-health: the 09:12 critic "failure" was the #487 ECHO LOOP, not a live fault
 - Probe drift & verification: `check-probe-drift.sh` rc=0; live probe run twice consecutively (rc=0, empty stdout both).
 - Memory queue: triaged 1 proposal (`f5c49323`) -> applied 1 valid compaction to memory store (2,194/2,200, 99%), archived JSON to `pending/memory-archive-20261117/` (queue empty: 0 files). Hindsight `namhoang` bank healthy (0 pending/failed ops, 6,056 completed).
 - Watchlist & wiki sync: updated `references/watchlist.md` and `references/ship-chain.md` with #479/`AfterCommitQueue`, #485/`loop_liveness`, and #487/`runtime_stale` + Liveness Evidence Law; pushed `Watchlist.md`, `Runbooks.md`, and `Process-changelog.md` to `tandem.wiki.git`. Process change: no additional change warranted beyond Liveness Evidence Law already applied at 10:00Z and audit #490 filed.
+
+## 2026-11-17T17:50Z — triage pass: #490 probe parity (PR #492)
+
+Governor: 0 P1/P2 watchdog-found prod bugs / 5 ships in 24h -> burn 0 -> FULL-LANES.
+
+Shipped (probe-only, merged to dev, no release per the #486 precedent; live probe redeployed from origin/dev, `check-probe-drift.sh` rc=0, two live passes rc=0 with empty stdout):
+
+- `probe_level`: the brain token `loopdead:P0!:tandem-triage` / `:tandem-critic` is a LINE PREFIX — line start or immediately after the `;` join separator, name terminated by a space. A suffixed look-alike (`…tandem-triage-2`), record text or a `cause=` token stays P1.
+- `loop_liveness`: a whitespace-only job name is "no name" (`unnamed enabled job … - un-watched`); every other name is compared VERBATIM, so padding never re-classifies a job as the probe itself or a BRAIN job (and padded names stay watched); a name-keyed store falls back to its KEY when the name is blank.
+- `--runtime-stale`: unit coverage through its own dispatch seam plus a slot in the no-state-writes loop; a non-hex sha FIRING is pinned (no charset/length rule).
+
+Blind review: 4 rounds / 2 lenses (r1 2 findings, r2 3, r3 2 with 1 rejected pre-existing, r4 zero). Vacuity mutation-proved. Filed #493: the emitted line interpolates the job name unsanitised (newline forges a line; a crafted `P0!:` name forges a P0) — pre-existing, verified identical on the old pattern.
