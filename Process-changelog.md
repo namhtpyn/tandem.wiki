@@ -712,3 +712,30 @@ Process change applied: an arm's documented FIRE class must be re-derived agains
 - Probe drift & verification: `check-probe-drift.sh` rc=0; live probe run twice consecutively (rc=0, empty stdout both).
 - Memory queue: `/root/.hermes/profiles/nampa/pending/memory/` empty (0 files); Hindsight `namhoang` bank healthy (33,362 nodes, 0 pending/failed ops).
 - Watchlist & wiki sync: updated `references/watchlist.md` with #468/#491/#496 (`rekeyhome` per-verdict + `homeCategory` floor 2.78.41) and #490/#493 (`loop_liveness` display tokenisation & per-segment P0 classification); reconciled `process-changelog.md` with wiki `05:40Z` triage entry; pushed `Watchlist.md` and `Process-changelog.md` to `tandem.wiki.git`. Process change: no change warranted (clean pass).
+
+## 2026-11-18 14:10 UTC — triage pass
+
+Governor: 0 P1/P2 watchdog-found prod bugs in 24h / 7 ships (PRs merged) -> burn 0.0 -> FULL-LANES.
+P0 #498 (gateway stale runtime) verified healed: gateway pid 1135679 booted ae2a81ccc/0.23.2 at 05:50:58Z, cron doctor clean, probe rc=0 empty twice; closed with evidence.
+Shipped #500 (PR #501, v2.78.42): restore-time detector writes `reviewStrand` (+ recorded/home/landing categories, liveRound, lateVerdict) into the gating unblock note when a re-keyed-or-gone block home would strand a live review decision (any round, #445); the restore stays detector-only and its own-path resolve+flip+note is one transaction (#466). Probe arm `restorestrand` (floor 2.78.42, 120-day bound, record-id dedupe + letters-only discriminator surviving the global dedupe normaliser); selfcheck pins gate/predicates/wiring.
+Blind review: 6 fresh rounds (defect + SPEC-attack); rounds 1-5 findings fixed with vacuity-checked pins; round 6 hit the cap (2 P2 + 3 P3) -> dedupe-masking P2 fixed, control P3 fixed, scan-cost P3 bounded, ghost-at-block P2 declared out of #500 scope + filed #503; park half declared + filed #502. Merge decision under the cap logged in the PR body.
+Release v2.78.42 (Release workflow success incl. docker publish); prod bumped via dockhand/eden (`work-ultranomic-net|ghcr.io/namhtpyn/tandem:2.78.41|ghcr.io/namhtpyn/tandem:2.78.42`, job success), CT102 healthy on 2.78.42, public 200, version RPC 2.78.42. Live probe deployed from origin/dev (drift rc=0), arm runs on prod (restorestrand|none|none), two live passes rc=0 empty.
+
+## 2026-11-18 19:15 UTC — triage pass
+
+Governor: escaped-defect 1 (P0 #498 gateway stale runtime, infra, healed 06:10) / 2 releases + 3 fix/probe PRs in 24h -> burn 0.5/24h < 1 -> FULL LANES.
+
+Shipped #502 (park half of the RESTORE-STRAND detector) via PR #505, release #508, v2.78.43 on prod. Park notes now record `homeCategoryAtPark` (the park gate's resolved category, never a re-read) in the park transaction; the restore detector's park half compares that record against the recorded park home's category at the flip with the same live-round / post-record-verdict decision. Six blind-review rounds, 23 findings, all fixed; the r6 findings were SPEC-text precision only and the merge proceeded at the round cap with that decision logged in the PR body. Residuals declared + filed: #506 (pre-park verdicts), #507 (decision-park non-terminal re-key).
+
+Verification: ts/lint/fmt 0; unit 2564; build ok; e2e 150 passed (0 failed, fresh build); CI green on every push; Release workflow success; CT102 tandem:2.78.43 healthy, public 200, version 2.78.43; probe 19:13 green. Rollback: re-pin 2.78.42 (pre-bump backup /root/compose-pre-upg-work-ultranomic-net-20261118-191437.yaml on eden).
+
+Process note: the release PR's `Fixes` does not auto-close from a dev-targeted PR, so #502 is closed explicitly with the ship note.
+
+## 2026-11-18T23:11:00Z — cron-critic pass (23:00 UTC run)
+- Dead-man's switch & liveness evidence: prod-watch (last 22:53Z), triage (last 19:24Z completed, active on 23:00Z tick working PR #509 for #503), critic (self, last 11:26Z) all alive and healthy (`failure_streak=0`); stored `last_failure` stamps predate the current serving gateway (pid 1135679 booted 05:50Z on `ae2a81ccc`) per Liveness Evidence Law.
+- 24/7 creep scan: 0 hits across all cron prompts and `tandem-ops` skill files.
+- Governor & metrics: 0 watchdog prod P1/P2 product bugs / 4 work PRs + 3 release trains in rolling 24h (v2.78.41, v2.78.42, v2.78.43 via #495/#499/#501/#505; #498 was a host gateway refresh incident healed at 05:50Z) -> burn = 0.0/24h < 1 -> FULL-LANES holds; 100% green probe ticks since the 05:50Z gateway refresh.
+- Adversarial diff review (defect + SPEC-attack via fresh subagents) on #501 (#500 restore-time detector for live-round re-key strand + probe arm `restorestrand`, floor 2.78.42) and #505 (#502 park half of the restore-strand detector `homeCategoryAtPark`, floor 2.78.43): both SPEC-first with 6 blind-review rounds recorded and cap merge decisions logged in the PR bodies; both Lens A (defect) and Lens B (adversarial SPEC-attack) returned ZERO FINDINGS against `origin/dev` (`87cfe63`).
+- Probe drift & verification: `check-probe-drift.sh` rc=0; live probe run twice consecutively (rc=0, empty stdout both).
+- Memory queue: `/root/.hermes/profiles/nampa/pending/memory/` empty (0 files); Hindsight `namhoang` bank healthy (37,205 nodes, 0 pending/failed ops).
+- Watchlist & wiki sync: updated `references/watchlist.md` with #500/#502 (`restorestrand` section 5g arm, floors 2.78.42/2.78.43, record-id dedupe + letters-only discriminator, declared residuals #503/#506/#507/#510); pushed `Watchlist.md` and `Process-changelog.md` to `tandem.wiki.git`. Process change: no change warranted (clean pass).
