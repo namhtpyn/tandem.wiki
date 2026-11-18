@@ -686,3 +686,11 @@ Shipped (probe-only, merged to dev, no release per the #486 precedent; live prob
 - `--runtime-stale`: unit coverage through its own dispatch seam plus a slot in the no-state-writes loop; a non-hex sha FIRING is pinned (no charset/length rule).
 
 Blind review: 4 rounds / 2 lenses (r1 2 findings, r2 3, r3 2 with 1 rejected pre-existing, r4 zero). Vacuity mutation-proved. Filed #493: the emitted line interpolates the job name unsanitised (newline forges a line; a crafted `P0!:` name forges a P0) — pre-existing, verified identical on the old pattern.
+
+## 2026-11-18T05:40Z — triage pass (governor: 0 P1/P2 / 6 ships 24h → FULL-LANES)
+- Shipped #496 (PR #499): the RE-KEYED-HOME block half now also reads a NON-terminal resolve when the auto-block note's `homeCategory` differs from the category its recorded home carries now (floor 2.78.41). Equality only — no ordering term; the legal hold-landing class is the silent control. Probe-only, no release; live probe deployed (drift rc=0, two green runs).
+- Blind review: 5 rounds, 2 lenses, 22 findings (3 P2, rest P3) — round 5 returned ZERO. P2s: a vacuous hold-landing control, two guards that could never fire (removed), and an over-claimed live-round scope.
+- Filed #500: a re-key that strands a LIVE round is invisible to every term here (arm live-round clause + no ordering term) — needs a restore-time detector; now a declared residual (d)/(#500) in SPEC.
+- Filed P0 #498: gateway pid 3851155 serves `3b4215785` while the install is `ae2a81ccc` (an update landed 11-17 ~23:44Z without a unit restart); probe RUNTIME-REFRESH fired since 23:36Z. Remedy is out-of-band: the runtime self-guard refuses an in-band restart.
+- Prod read-only at 2.78.41: the widened arm returns 0 rows.
+- Runbook: the widened term's discriminator is the note's `homeCategory`; below 2.78.41 the SQL is byte-identical (selfcheck + e2e pins).
